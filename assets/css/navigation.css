@@ -3,19 +3,8 @@
 
 
 .primary-navigation {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: min(360px, 85vw);
-  height: 100vh;
-  z-index: 1001;
-
-  overflow-y: auto;
-
-  background: #ffffff;
-
-  transform: translateX(100%);
-  transition: transform 0.3s ease;
+  background: #202e43;
+  border-left: 1px solid #40516a;
 }
 
 .primary-navigation.active {
@@ -30,18 +19,10 @@
 /* OVERLAY */
 
 .nav-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-
-  background: rgba(0, 0, 0, 0.45);
-
-  opacity: 0;
-  visibility: hidden;
-
-  transition: opacity 0.3s ease,
-              visibility 0.3s ease;
+  background: rgba(5, 12, 25, 0.65);
 }
+
+
 
 .nav-overlay.active {
   opacity: 1;
@@ -52,14 +33,6 @@
 
 
 
-.primary-navigation {
-  background: #202e43;
-  border-left: 1px solid #40516a;
-}
-
-.nav-overlay {
-  background: rgba(5, 12, 25, 0.65);
-}
 
 
 
