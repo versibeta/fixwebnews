@@ -1,0 +1,234 @@
+
+/* ========================================
+   FIXWEBNEWS — HEADER
+   Newspaper Serif / Editorial Grid
+   Compact Header
+======================================== */
+
+.site-header {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    background: #ffffff;
+    color: #111111;
+    border-bottom: 1px solid #111111;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* BRAND */
+
+.header-brand {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: #111111;
+    min-width: 0;
+}
+
+.header-brand h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -1.2px;
+}
+
+.header-brand .subtitle {
+    margin-top: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #555555;
+}
+
+/* HEADER ACTIONS */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+/* USER BUTTON */
+
+.user-menu {
+    position: relative;
+}
+
+.user-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #222222;
+    border-radius: 50%;
+    background: transparent;
+    color: #111111;
+    cursor: pointer;
+}
+
+.user-toggle:hover {
+    background: #111111;
+    color: #ffffff;
+}
+
+.user-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* USER DROPDOWN */
+
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 210px;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #222222;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    display: none;
+}
+
+.user-menu.active .user-dropdown {
+    display: block;
+}
+
+.user-dropdown a {
+    display: block;
+    padding: 11px 12px;
+    color: #111111;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.user-dropdown a:hover {
+    background: #eeeeee;
+}
+
+/* HAMBURGER */
+
+.menu-toggle {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 1px solid #222222;
+    background: transparent;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    display: block;
+    width: 19px;
+    height: 2px;
+    background: #111111;
+    transition: transform 0.3s ease;
+}
+
+.menu-toggle:hover {
+    background: #111111;
+}
+
+.menu-toggle:hover span {
+    background: #ffffff;
+}
+
+/* RIGHT SLIDE NAVIGATION */
+
+.side-navigation {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(340px, 85vw);
+    height: 100dvh;
+    padding: 85px 25px 30px;
+    background: #ffffff;
+    color: #111111;
+    border-left: 1px solid #222222;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+        transform 0.35s ease,
+        visibility 0.35s ease;
+    z-index: 1100;
+    overflow-y: auto;
+}
+
+.side-navigation.active {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.side-navigation a {
+    display: block;
+    padding: 16px 4px;
+    border-bottom: 1px solid #dddddd;
+    color: #111111;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    text-decoration: none;
+}
+
+.side-navigation a:hover {
+    padding-left: 12px;
+    color: #555555;
+}
+
+/* NAVIGATION OVERLAY */
+
+.navigation-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+    z-index: 1050;
+}
+
+.navigation-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .header-inner {
+        padding: 12px 15px;
+        gap: 10px;
+    }
+
+    .header-brand h1 {
+        font-size: 27px;
+    }
+
+    .header-brand .subtitle {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+}
