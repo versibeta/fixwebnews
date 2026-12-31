@@ -31,16 +31,18 @@
 .header-brand {
   display: flex;
   align-items: center;
+  gap: 10px;
   min-width: 0;
 }
+
+/* LOGO */
 
 .brand-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: #ffffff;
-  text-decoration: none;
+  justify-content: center;
   flex-shrink: 0;
+  text-decoration: none;
 }
 
 .brand-logo {
@@ -48,11 +50,27 @@
   width: 42px;
   height: 42px;
   object-fit: contain;
-  flex-shrink: 0;
+}
+
+/* TITLE + SUBTITLE */
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.brand-title-link {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand-title {
   display: block;
+  margin: 0;
   font-family: "Libre Baskerville", Georgia, serif;
   font-size: 20px;
   font-weight: 700;
@@ -61,17 +79,15 @@
   color: #ffffff;
 }
 
-/* SUBTITLE */
-
 .brand-subtitle {
   display: block;
-  margin: 0 0 0 10px;
+  margin: 0;
   padding: 0;
   font-family: "Source Sans 3", sans-serif;
   font-size: 10px;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
   color: #8b949e;
 }
 
@@ -80,7 +96,7 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -195,18 +211,13 @@
     height: 36px;
   }
 
-  .brand-link {
-    gap: 8px;
-  }
-
   .brand-title {
     font-size: 17px;
   }
 
   .brand-subtitle {
-    margin-left: 8px;
     font-size: 8px;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.6px;
   }
 
   .header-actions {
@@ -215,17 +226,17 @@
 }
 
 @media (max-width: 380px) {
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
   .brand-title {
     font-size: 15px;
   }
 
   .brand-subtitle {
     font-size: 7px;
-    letter-spacing: 0.4px;
-  }
-
-  .brand-logo {
-    width: 32px;
-    height: 32px;
+    letter-spacing: 0.3px;
   }
 }
