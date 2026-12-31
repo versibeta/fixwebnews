@@ -1,16 +1,19 @@
 
 /* =========================================
-   FIXWEB NEWS — HEADER CSS
+   FIXWEB NEWS
+   HEADER CSS — DARK NAVY CHARCOAL
 ========================================= */
 
-/* HEADER */
+/* =========================================
+   HEADER CONTAINER
+========================================= */
 
 .site-header {
   position: relative;
   z-index: 1002;
   width: 100%;
-  background: #0d1117;
-  border-bottom: 1px solid #30363d;
+  background: #182438;
+  border-bottom: 1px solid #34445b;
 }
 
 .header-container {
@@ -24,8 +27,48 @@
 .header-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
+}
+
+/* =========================================
+   HAMBURGER MENU
+========================================= */
+
+.menu-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #40516a;
+  border-radius: 6px;
+
+  background: transparent;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.menu-toggle:hover {
+  background: #29384d;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 19px;
+  height: 2px;
+
+  background: #dbeafe;
+  border-radius: 2px;
+
+  transition: transform 0.25s ease;
 }
 
 /* =========================================
@@ -35,7 +78,9 @@
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+
+  flex: 1;
   min-width: 0;
 }
 
@@ -45,40 +90,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
+
   text-decoration: none;
 }
 
-/*
 .brand-logo {
   display: block;
   width: 44px;
   height: 44px;
-  object-fit: contain;
-}
-*/
 
-.brand-logo {
-  width: 44px;
-  height: 44px;
   flex-shrink: 0;
 }
 
-/* TITLE + SUBTITLE CONTAINER */
+/* TITLE + SUBTITLE */
 
 .brand-text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+
   min-width: 0;
 }
 
-/* TITLE */
-
 .brand-title-link {
   display: block;
-  color: #ffffff;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -93,10 +132,8 @@
   line-height: 1.3;
   letter-spacing: 0.5px;
 
-  color: #ffffff;
+  color: #f1f5f9;
 }
-
-/* SUBTITLE */
 
 .brand-subtitle {
   display: block;
@@ -109,7 +146,7 @@
   line-height: 1.4;
   letter-spacing: 1px;
 
-  color: #8b949e;
+  color: #a8b6ca;
   text-align: left;
 }
 
@@ -120,7 +157,8 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+
+  margin-left: auto;
   flex-shrink: 0;
 }
 
@@ -141,21 +179,26 @@
   height: 38px;
   padding: 0;
 
-  border: 1px solid #30363d;
+  border: 1px solid #40516a;
   border-radius: 50%;
 
   background: transparent;
-  color: #c9d1d9;
+  color: #dbeafe;
 
   cursor: pointer;
-  transition: background 0.2s ease;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .user-toggle:hover {
-  background: #21262d;
+  background: #29384d;
+  border-color: #60a5fa;
 }
 
 .user-toggle svg {
+  display: block;
   width: 20px;
   height: 20px;
 }
@@ -165,20 +208,21 @@
 ========================================= */
 
 .user-dropdown {
+  display: none;
+
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
   z-index: 1010;
 
-  display: none;
-  min-width: 150px;
+  min-width: 160px;
   padding: 6px;
 
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: #202e43;
+  border: 1px solid #40516a;
   border-radius: 8px;
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .user-dropdown.active {
@@ -191,110 +235,108 @@
 
   border-radius: 5px;
 
-  color: #c9d1d9;
+  color: #dbeafe;
   font-family: "Source Sans 3", sans-serif;
   font-size: 14px;
+
   text-decoration: none;
+
+  transition: background 0.2s ease;
 }
 
 .user-dropdown a:hover {
-  background: #21262d;
+  background: #34445b;
   color: #ffffff;
 }
 
 /* =========================================
-   MENU TOGGLE
+   RESPONSIVE — TABLET
 ========================================= */
 
-.menu-toggle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+@media (max-width: 768px) {
 
-  width: 38px;
-  height: 38px;
-  padding: 8px;
+  .header-container {
+    padding: 11px 16px;
+  }
 
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  .header-top {
+    gap: 11px;
+  }
 
-  background: transparent;
-  cursor: pointer;
-}
-
-.menu-toggle span {
-  display: block;
-  width: 19px;
-  height: 2px;
-
-  background: #c9d1d9;
-  border-radius: 2px;
-
-  transition: transform 0.25s ease;
-}
-
-.menu-toggle:hover {
-  background: #21262d;
 }
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE — MOBILE
 ========================================= */
 
 @media (max-width: 600px) {
 
   .header-container {
-    padding: 10px 14px;
+    padding: 10px 12px;
   }
 
   .header-top {
-    gap: 10px;
-  }
-
-  .header-brand {
     gap: 9px;
   }
 
+  .brand-brand {
+    gap: 8px;
+  }
+
   .brand-logo {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
   }
 
   .brand-title {
-    font-size: 17px;
+    font-size: 16px;
+    letter-spacing: 0.3px;
   }
 
   .brand-subtitle {
-    font-size: 8px;
-    letter-spacing: 0.6px;
+    margin-top: 2px;
+    font-size: 7px;
+    letter-spacing: 0.4px;
   }
 
-  .header-actions {
-    gap: 8px;
+  .menu-toggle,
+  .user-toggle {
+    width: 36px;
+    height: 36px;
   }
 
 }
 
+/* =========================================
+   RESPONSIVE — SMALL MOBILE
+========================================= */
+
 @media (max-width: 380px) {
 
+  .header-container {
+    padding: 9px 10px;
+  }
+
+  .header-top {
+    gap: 7px;
+  }
+
+  .brand-brand {
+    gap: 7px;
+  }
+
   .brand-logo {
-    width: 34px;
-    height: 34px;
+    width: 33px;
+    height: 33px;
   }
 
   .brand-title {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .brand-subtitle {
-    font-size: 7px;
-    letter-spacing: 0.3px;
-  }
-
-  .header-actions {
-    gap: 6px;
+    font-size: 6.5px;
+    letter-spacing: 0.2px;
   }
 
 }
