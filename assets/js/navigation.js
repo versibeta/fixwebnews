@@ -4,70 +4,102 @@
    NAVIGATION MODULE
 ========================================= */
 
-document.addEventListener("header:loaded", () => {
-
-  initNavigation();
-
-});
+document.addEventListener("header:loaded", initNavigation);
 
 
 function initNavigation() {
 
-  const menuToggle = document.getElementById("menu-toggle");
-  const navigation = document.getElementById("site-navigation");
-  const overlay = document.getElementById("nav-overlay");
+  const toggle =
+    document.getElementById("menu-toggle");
 
-  if (!menuToggle || !navigation || !overlay) {
+  const navigation =
+    document.getElementById("primary-navigation");
+
+  if (!toggle || !navigation) {
     console.error("Navigation elements not found.");
     return;
   }
 
 
-  /* =====================================
-     OPEN NAVIGATION
-  ===================================== */
+  // CREATE OVERLAY
+  let overlay =
+    document.getElementById("nav-overlay");
 
+  if (!overlay) {
+
+    overlay = document.createElement("div");
+
+    overlay.id = "nav-overlay";
+    overlay.className = "nav-overlay";
+
+    document.body.appendChild(overlay);
+
+  }
+
+
+  // INITIAL STATE
+  navigation.hidden = true;
+
+  navigation.setAttribute("aria-hidden", "true");
+
+  toggle.setAttribute("aria-expanded", "false");
+
+
+  // OPEN
   function openNavigation() {
 
-    navigation.classList.add("active");
-    overlay.classList.add("active");
+    navigation.hidden = false;
 
-    menuToggle.classList.add("active");
-
-    menuToggle.setAttribute("aria-expanded", "true");
     navigation.setAttribute("aria-hidden", "false");
 
     document.body.classList.add("nav-open");
 
+    toggle.classList.add("active");
+
+    toggle.setAttribute("aria-expanded", "true");
+
+    toggle.setAttribute("aria-label", "Close navigation");
+
+    requestAnimationFrame(() => {
+
+      navigation.classList.add("active");
+
+      overlay.classList.add("active");
+
+    });
+
   }
 
 
-  /* =====================================
-     CLOSE NAVIGATION
-  ===================================== */
-
+  // CLOSE
   function closeNavigation() {
 
     navigation.classList.remove("active");
+
     overlay.classList.remove("active");
 
-    menuToggle.classList.remove("active");
+    toggle.classList.remove("active");
 
-    menuToggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-expanded", "false");
+
+    toggle.setAttribute("aria-label", "Open navigation");
+
     navigation.setAttribute("aria-hidden", "true");
 
     document.body.classList.remove("nav-open");
 
+    navigation.hidden = true;
+
   }
 
 
-  /* =====================================
-     TOGGLE NAVIGATION
-  ===================================== */
+  // HAMBURGER
+  toggle.addEventListener("click", (event) => {
 
-  menuToggle.addEventListener("click", () => {
+    event.stopPropagation();
 
-    const isOpen = navigation.classList.contains("active");
+    const isOpen =
+      toggle.getAttribute("aria-expanded") === "true";
 
     if (isOpen) {
       closeNavigation();
@@ -78,17 +110,11 @@ function initNavigation() {
   });
 
 
-  /* =====================================
-     OVERLAY CLICK
-  ===================================== */
-
+  // OVERLAY
   overlay.addEventListener("click", closeNavigation);
 
 
-  /* =====================================
-     CLOSE ON ESCAPE
-  ===================================== */
-
+  // ESCAPE
   document.addEventListener("keydown", (event) => {
 
     if (event.key === "Escape") {
@@ -98,14 +124,14 @@ function initNavigation() {
   });
 
 
-  /* =====================================
-     CLOSE AFTER NAVIGATION
-  ===================================== */
-
+  // NAVIGATION LINKS
   navigation.querySelectorAll("a").forEach(link => {
 
     link.addEventListener("click", closeNavigation);
 
   });
+
+
+  console.log("FixWeb News navigation initialized.");
 
 }
