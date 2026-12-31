@@ -1,3 +1,5 @@
+
+<pre>
 fixwebnews/
 │
 ├── index.html
@@ -40,3 +42,18 @@ fixwebnews/
 │
 └── admin/
     └── index.html
+</pre>
+
+style.css Variabel warna, font, reset, layout dasar
+header.css Logo, identitas, login, hamburger
+navigation.css Menu desktop dan mobile
+home.css Seluruh bagian halaman utama
+main.js Pengendali utama halaman
+navigation.js Membaca kategori dan mengatur menu
+articles.js Memuat artikel
+projects.js Memuat proyek dan eksperimen
+date.js Tanggal dan tahun
+site.json Identitas dan konfigurasi portal
+categories.json Data kategori dinamis
+articles.json Data artikel
+projects.json Data proyek
