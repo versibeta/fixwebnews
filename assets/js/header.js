@@ -1,73 +1,69 @@
 
 /* =========================================
    FIXWEB NEWS
-   HEADER MODULE
+   HEADER COMPONENT LOADER
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", loadHeader);
+document.addEventListener("DOMContentLoaded", loadComponents);
 
 
-async function loadHeader() {
+async function loadComponents() {
 
-  const placeholder = document.getElementById("header-placeholder");
+  const headerPlaceholder =
+    document.getElementById("header-placeholder");
 
-  if (!placeholder) {
-    console.error("Header placeholder not found.");
+  const navigationPlaceholder =
+    document.getElementById("navigation-placeholder");
+
+  if (!headerPlaceholder || !navigationPlaceholder) {
+    console.error("Component placeholders not found.");
     return;
   }
 
   try {
 
     // LOAD HEADER
-    const headerResponse = await fetch("/components/header.html");
+    const headerResponse =
+      await fetch("/components/header.html");
 
     if (!headerResponse.ok) {
       throw new Error(
-        `Header loading failed: ${headerResponse.status}`
+        `Header error: ${headerResponse.status}`
       );
     }
 
-    const headerHTML = await headerResponse.text();
-
-    placeholder.innerHTML = headerHTML;
+    headerPlaceholder.innerHTML =
+      await headerResponse.text();
 
 
     // LOAD NAVIGATION
-    const navResponse = await fetch("/components/navigation.html");
+    const navigationResponse =
+      await fetch("/components/navigation.html");
 
-    if (!navResponse.ok) {
+    if (!navigationResponse.ok) {
       throw new Error(
-        `Navigation loading failed: ${navResponse.status}`
+        `Navigation error: ${navigationResponse.status}`
       );
     }
 
-    const navHTML = await navResponse.text();
-
-
-    // INSERT NAVIGATION AFTER HEADER
-    const header = placeholder.querySelector("#site-header");
-
-    if (!header) {
-      throw new Error("Site header element not found.");
-    }
-
-    header.insertAdjacentHTML("afterend", navHTML);
+    navigationPlaceholder.innerHTML =
+      await navigationResponse.text();
 
 
     // INITIALIZE USER DROPDOWN
     initUserDropdown();
 
 
-    // NOTIFY OTHER MODULES
+    // NOTIFY NAVIGATION MODULE
     document.dispatchEvent(
       new CustomEvent("header:loaded")
     );
 
-    console.log("FixWeb News: Header loaded successfully.");
+    console.log("FixWeb News components loaded.");
 
   } catch (error) {
 
-    console.error("Header loading error:", error);
+    console.error("Component loading failed:", error);
 
   }
 
@@ -80,23 +76,34 @@ async function loadHeader() {
 
 function initUserDropdown() {
 
-  const userToggle = document.getElementById("login-link");
-  const userDropdown = document.getElementById("user-dropdown");
+  const toggle =
+    document.getElementById("login-link");
 
-  if (!userToggle || !userDropdown) {
+  const dropdown =
+    document.getElementById("user-dropdown");
+
+  if (!toggle || !dropdown) {
     console.error("User dropdown elements not found.");
     return;
   }
 
+  function closeDropdown() {
 
-  // TOGGLE DROPDOWN
-  userToggle.addEventListener("click", (event) => {
+    dropdown.classList.remove("show");
+
+    toggle.setAttribute("aria-expanded", "false");
+
+  }
+
+
+  toggle.addEventListener("click", (event) => {
 
     event.stopPropagation();
 
-    const isOpen = userDropdown.classList.toggle("show");
+    const isOpen =
+      dropdown.classList.toggle("show");
 
-    userToggle.setAttribute(
+    toggle.setAttribute(
       "aria-expanded",
       String(isOpen)
     );
@@ -104,41 +111,24 @@ function initUserDropdown() {
   });
 
 
-  // CLOSE WHEN CLICKING OUTSIDE
   document.addEventListener("click", (event) => {
 
     if (
-      !userToggle.contains(event.target) &&
-      !userDropdown.contains(event.target)
+      !toggle.contains(event.target) &&
+      !dropdown.contains(event.target)
     ) {
-
-      closeUserDropdown();
-
+      closeDropdown();
     }
 
   });
 
 
-  // CLOSE WITH ESCAPE
   document.addEventListener("keydown", (event) => {
 
     if (event.key === "Escape") {
-      closeUserDropdown();
+      closeDropdown();
     }
 
   });
-
-
-  // CLOSE FUNCTION
-  function closeUserDropdown() {
-
-    userDropdown.classList.remove("show");
-
-    userToggle.setAttribute(
-      "aria-expanded",
-      "false"
-    );
-
-  }
 
 }
