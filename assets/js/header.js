@@ -4,7 +4,10 @@
    HEADER MODULE
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", loadHeader);
+
+
+async function loadHeader() {
 
   const placeholder = document.getElementById("header-placeholder");
 
@@ -15,30 +18,60 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
 
-    // Load header component
-    const response = await fetch("/components/header.html");
+    // LOAD HEADER
+    const headerResponse = await fetch("/components/header.html");
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    if (!headerResponse.ok) {
+      throw new Error(
+        `Header loading failed: ${headerResponse.status}`
+      );
     }
 
-    placeholder.innerHTML = await response.text();
+    const headerHTML = await headerResponse.text();
 
-    // Initialize header interactions
+    placeholder.innerHTML = headerHTML;
+
+
+    // LOAD NAVIGATION
+    const navResponse = await fetch("/components/navigation.html");
+
+    if (!navResponse.ok) {
+      throw new Error(
+        `Navigation loading failed: ${navResponse.status}`
+      );
+    }
+
+    const navHTML = await navResponse.text();
+
+
+    // INSERT NAVIGATION AFTER HEADER
+    const header = placeholder.querySelector("#site-header");
+
+    if (!header) {
+      throw new Error("Site header element not found.");
+    }
+
+    header.insertAdjacentHTML("afterend", navHTML);
+
+
+    // INITIALIZE USER DROPDOWN
     initUserDropdown();
 
-    // Notify other modules
+
+    // NOTIFY OTHER MODULES
     document.dispatchEvent(
       new CustomEvent("header:loaded")
     );
 
+    console.log("FixWeb News: Header loaded successfully.");
+
   } catch (error) {
 
-    console.error("Failed to load header:", error);
+    console.error("Header loading error:", error);
 
   }
 
-});
+}
 
 
 /* =========================================
@@ -51,13 +84,15 @@ function initUserDropdown() {
   const userDropdown = document.getElementById("user-dropdown");
 
   if (!userToggle || !userDropdown) {
+    console.error("User dropdown elements not found.");
     return;
   }
 
-  // Toggle dropdown
+
+  // TOGGLE DROPDOWN
   userToggle.addEventListener("click", (event) => {
 
-    event.preventDefault();
+    event.stopPropagation();
 
     const isOpen = userDropdown.classList.toggle("show");
 
@@ -69,7 +104,7 @@ function initUserDropdown() {
   });
 
 
-  // Close when clicking outside
+  // CLOSE WHEN CLICKING OUTSIDE
   document.addEventListener("click", (event) => {
 
     if (
@@ -84,7 +119,7 @@ function initUserDropdown() {
   });
 
 
-  // Close with Escape
+  // CLOSE WITH ESCAPE
   document.addEventListener("keydown", (event) => {
 
     if (event.key === "Escape") {
@@ -94,6 +129,7 @@ function initUserDropdown() {
   });
 
 
+  // CLOSE FUNCTION
   function closeUserDropdown() {
 
     userDropdown.classList.remove("show");
