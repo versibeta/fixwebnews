@@ -3,6 +3,8 @@
    FIXWEB NEWS — HEADER CSS
 ========================================= */
 
+/* HEADER */
+
 .site-header {
   position: relative;
   z-index: 1002;
@@ -26,12 +28,14 @@
   gap: 20px;
 }
 
-/* BRAND */
+/* =========================================
+   BRAND
+========================================= */
 
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -47,51 +51,63 @@
 
 .brand-logo {
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
 }
 
-/* TITLE + SUBTITLE */
+/* TITLE + SUBTITLE CONTAINER */
 
 .brand-text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  gap: 3px;
   min-width: 0;
 }
 
+/* TITLE */
+
 .brand-title-link {
-  display: inline-block;
-  color: inherit;
+  display: block;
+  color: #ffffff;
   text-decoration: none;
 }
 
 .brand-title {
   display: block;
   margin: 0;
+  padding: 0;
+
   font-family: "Libre Baskerville", Georgia, serif;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.5px;
+
   color: #ffffff;
 }
 
+/* SUBTITLE */
+
 .brand-subtitle {
   display: block;
-  margin: 0;
+  margin: 3px 0 0;
   padding: 0;
+
   font-family: "Source Sans 3", sans-serif;
   font-size: 10px;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 1px;
+
   color: #8b949e;
+  text-align: left;
 }
 
-/* HEADER ACTIONS */
+/* =========================================
+   HEADER ACTIONS
+========================================= */
 
 .header-actions {
   display: flex;
@@ -100,7 +116,9 @@
   flex-shrink: 0;
 }
 
-/* USER MENU */
+/* =========================================
+   USER MENU
+========================================= */
 
 .user-menu {
   position: relative;
@@ -110,13 +128,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 38px;
   height: 38px;
   padding: 0;
+
   border: 1px solid #30363d;
   border-radius: 50%;
+
   background: transparent;
   color: #c9d1d9;
+
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -130,19 +152,24 @@
   height: 20px;
 }
 
-/* USER DROPDOWN */
+/* =========================================
+   USER DROPDOWN
+========================================= */
 
 .user-dropdown {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
   z-index: 1010;
+
   display: none;
   min-width: 150px;
   padding: 6px;
+
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 8px;
+
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -153,7 +180,9 @@
 .user-dropdown a {
   display: block;
   padding: 9px 12px;
+
   border-radius: 5px;
+
   color: #c9d1d9;
   font-family: "Source Sans 3", sans-serif;
   font-size: 14px;
@@ -165,19 +194,24 @@
   color: #ffffff;
 }
 
-/* MENU TOGGLE */
+/* =========================================
+   MENU TOGGLE
+========================================= */
 
 .menu-toggle {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+
   width: 38px;
   height: 38px;
   padding: 8px;
+
   border: 1px solid #30363d;
   border-radius: 6px;
+
   background: transparent;
   cursor: pointer;
 }
@@ -186,8 +220,10 @@
   display: block;
   width: 19px;
   height: 2px;
+
   background: #c9d1d9;
   border-radius: 2px;
+
   transition: transform 0.25s ease;
 }
 
@@ -195,9 +231,12 @@
   background: #21262d;
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 600px) {
+
   .header-container {
     padding: 10px 14px;
   }
@@ -206,9 +245,13 @@
     gap: 10px;
   }
 
+  .header-brand {
+    gap: 9px;
+  }
+
   .brand-logo {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
 
   .brand-title {
@@ -223,12 +266,14 @@
   .header-actions {
     gap: 8px;
   }
+
 }
 
 @media (max-width: 380px) {
+
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .brand-title {
@@ -239,4 +284,9 @@
     font-size: 7px;
     letter-spacing: 0.3px;
   }
+
+  .header-actions {
+    gap: 6px;
+  }
+
 }
