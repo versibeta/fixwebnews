@@ -1,6 +1,8 @@
-<!-- =================================
-     HEADER
-================================== -->
+
+<!-- =========================================
+     FIXWEB NEWS
+     HEADER COMPONENT
+========================================= -->
 
 <header id="site-header" class="site-header">
 
@@ -11,9 +13,11 @@
       <!-- BRAND -->
       <div class="header-brand">
 
-        <a href="/"
-           class="brand-link"
-           aria-label="FixWebNews Home">
+        <a
+          href="/"
+          class="brand-link"
+          aria-label="FixWeb News Home"
+        >
 
           <img
             src="/assets/images/logo.svg"
@@ -33,6 +37,7 @@
 
       </div>
 
+
       <!-- HEADER ACTIONS -->
       <div class="header-actions">
 
@@ -43,7 +48,10 @@
             id="login-link"
             class="user-toggle"
             type="button"
-            aria-label="User account">
+            aria-label="User account"
+            aria-expanded="false"
+            aria-controls="user-dropdown"
+          >
 
             <svg
               viewBox="0 0 24 24"
@@ -51,22 +59,32 @@
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linecap="round"
-              stroke-linejoin="round">
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
 
-              <circle cx="12" cy="8" r="4"></circle>
+              <circle
+                cx="12"
+                cy="8"
+                r="4"
+              ></circle>
 
               <path
                 d="M4 21v-2
                    a8 8 0 0 1 16 0
-                   v2">
-              </path>
+                   v2"
+              ></path>
 
             </svg>
 
           </button>
 
-          <div id="user-dropdown"
-               class="user-dropdown">
+
+          <!-- USER DROPDOWN -->
+          <div
+            id="user-dropdown"
+            class="user-dropdown"
+          >
 
             <a href="/pages/auth/login/">
               Sign In
@@ -80,14 +98,16 @@
 
         </div>
 
-        <!-- HAMBURGER TWO LINES -->
+
+        <!-- HAMBURGER -->
         <button
           id="menu-toggle"
           class="menu-toggle"
           type="button"
           aria-label="Open navigation"
           aria-expanded="false"
-          aria-controls="primary-navigation">
+          aria-controls="primary-navigation"
+        >
 
           <span></span>
           <span></span>
