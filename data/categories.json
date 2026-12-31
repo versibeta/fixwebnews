@@ -1,0 +1,51 @@
+
+[
+  {
+    "id": "editorial",
+    "title": "Editorial",
+    "slug": "editorial",
+    "description": "News, articles and knowledge",
+    "order": 1,
+    "active": true
+  },
+  {
+    "id": "experiments",
+    "title": "Experiments",
+    "slug": "experiments",
+    "description": "Research and exploration",
+    "order": 2,
+    "active": true
+  },
+  {
+    "id": "projects",
+    "title": "Projects",
+    "slug": "projects",
+    "description": "Ideas and proposals",
+    "order": 3,
+    "active": true
+  },
+  {
+    "id": "technology",
+    "title": "AI & Technology",
+    "slug": "technology",
+    "description": "AI, programming and software",
+    "order": 4,
+    "active": true
+  },
+  {
+    "id": "digital-tools",
+    "title": "Digital Tools",
+    "slug": "digital-tools",
+    "description": "Interactive applications",
+    "order": 5,
+    "active": true
+  },
+  {
+    "id": "partnerships",
+    "title": "Partnerships",
+    "slug": "partnerships",
+    "description": "Collaboration and opportunities",
+    "order": 6,
+    "active": true
+  }
+]
