@@ -83,7 +83,7 @@ export function detectMediaSource(rawUrl = '', preferredType = '') {
     return { source_type: 'image', kind: 'image', embedUrl: url, url, videoId: null };
   }
 
-  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed?.pathname || url)) {
+  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed?.pathname || url)) {
     return { source_type: 'mp4', kind: 'video', embedUrl: url, url, videoId: null };
   }
 
@@ -409,7 +409,7 @@ export function openEditorModal({
       if (result.type === 'image') {
         fieldsEl.querySelector('#editorPosterUrl').value = result.url;
         mediaInput.value = '';
-      } else { mediaInput.value = result.url; }
+      } else { mediaInput.value = result.url; fieldsEl.querySelector('#editorPosterUrl').value = ''; }
       mediaInput.dispatchEvent(new Event('input'));
       uploadStatus.textContent = 'Upload berhasil. Simpan perubahan untuk menerbitkan.';
     } catch (error) {
