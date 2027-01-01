@@ -28,10 +28,12 @@
 }
 
 .headline-media-slot.media-frame-tiktok {
-  width: min(100%, 390px);
+  width: 100%;
   height: auto;
   aspect-ratio: 9 / 16;
-  max-height: min(72vh, 690px);
+  max-width: 420px;
+  min-height: 360px;
+  max-height: none;
   flex: 0 1 auto;
   margin-inline: auto;
   border: 1px solid rgba(255,255,255,.09);
@@ -139,8 +141,10 @@
   .headline-cover.is-tiktok { padding: 8px; }
 
   .headline-media-slot.media-frame-tiktok {
-    width: min(100%, 360px);
-    max-height: 76vh;
+    width: 100%;
+    max-width: 100%;
+    min-height: 420px;
+    max-height: none;
   }
 
   .headline-media-slot.media-frame-landscape {
