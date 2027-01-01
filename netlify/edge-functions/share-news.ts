@@ -75,7 +75,7 @@ export default async (request) => {
   let html = await homepageResponse.text();
 
   const title = item.title || "FixWebNews";
-  const description = item.summary || String(item.narration || "").slice(0, 220);
+  const description = String(item.summary || item.narration || "Baca laporan lengkap di FixWebNews.").replace(/\\s+/g, " ").trim().slice(0, 180);
   const canonical = `${SITE_URL}/share/${encodeURIComponent(item.slug)}`;
   const thumbnail = await resolveThumbnail(item);
 
