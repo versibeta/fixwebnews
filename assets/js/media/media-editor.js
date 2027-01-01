@@ -322,7 +322,16 @@ export function openEditorModal({
           </div>
           <div class="field-row">
             <label for="editorBody">Isi Berita</label>
-            <textarea id="editorBody" name="body" rows="6" required>${escapeHtmlFallback(initialValues.body || initialValues.narration || '')}</textarea>
+            <div class="markdown-tools" aria-label="Format Markdown">
+              <button type="button" data-md="bold"><b>B</b></button>
+              <button type="button" data-md="italic"><i>I</i></button>
+              <button type="button" data-md="heading">H2</button>
+              <button type="button" data-md="quote">❝</button>
+              <button type="button" data-md="image">Gambar</button>
+              <button type="button" data-md="link">Link</button>
+              <button type="button" id="editorTogglePreview">Pratinjau</button>
+            </div>
+            <textarea id="editorBody" name="body" rows="12" required>${escapeHtmlFallback(initialValues.body || initialValues.narration || '')}</textarea>
           </div>
           <div class="field-row">
             <label style="display:flex;align-items:center;gap:8px;">
@@ -339,6 +348,34 @@ export function openEditorModal({
     <div id="editorMediaPreview" class="media-preview-box">${buildMediaPreviewHtml(detectedInfo)}</div>
   `;
 
+  const bodyInput = fieldsEl.querySelector('#editorBody');
+  const previewToggle = fieldsEl.querySelector('#editorTogglePreview');
+  let markdownPreview = null;
+  if (bodyInput) {
+    markdownPreview = document.createElement('div');
+    markdownPreview.className = 'article-full-narration markdown-preview';
+    markdownPreview.hidden = true;
+    bodyInput.after(markdownPreview);
+    previewToggle?.addEventListener('click', async () => {
+      if (markdownPreview.hidden) {
+        const { renderMarkdown } = await import('../editorial-markdown.js');
+        markdownPreview.innerHTML = renderMarkdown(bodyInput.value);
+        markdownPreview.hidden = false; bodyInput.hidden = true; previewToggle.textContent = 'Tulis';
+      } else { markdownPreview.hidden = true; bodyInput.hidden = false; previewToggle.textContent = 'Pratinjau'; }
+    });
+    fieldsEl.querySelectorAll('[data-md]').forEach(btn => btn.addEventListener('click', () => {
+      if (bodyInput.hidden) { previewToggle.click(); return; }
+      const kind = btn.dataset.md, a = bodyInput.selectionStart, b = bodyInput.selectionEnd;
+      const selected = bodyInput.value.slice(a,b);
+      let insert = kind === 'bold' ? '**'+(selected || 'teks')+'**' :
+        kind === 'italic' ? '*'+(selected || 'teks')+'*' :
+        kind === 'heading' ? '## '+(selected || 'Subjudul') :
+        kind === 'quote' ? '> '+(selected || 'Kutipan') :
+        kind === 'image' ? '!['+(selected || 'Keterangan')+'](https://alamat-gambar "wide")' :
+        '['+(selected || 'Sumber')+'](https://alamat-sumber)';
+      bodyInput.setRangeText(insert,a,b,'end'); bodyInput.focus();
+    }));
+  }
   const mediaInput = fieldsEl.querySelector('#editorMediaUrl');
   const previewBox = fieldsEl.querySelector('#editorMediaPreview');
   let latestSourceType = currentUrl ? detectedInfo.source_type : 'none';
