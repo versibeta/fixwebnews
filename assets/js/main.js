@@ -31,7 +31,8 @@ const textExcerpt = (value = '', max = 180) => {
 function shareMarkup(item, compact = false) {
   const slug = item.slug || item.id;
   const shareUrl = `${window.location.origin}/share/${encodeURIComponent(slug)}`;
-  const shareText = `${item.title || 'Berita FixWebNews'}\n\n${item.summary || ''}\n\n${item.narration || ''}\n\nBaca selengkapnya: ${shareUrl}`;
+  const teaser = textExcerpt(item.summary || item.narration || 'Temukan fakta dan penjelasan selengkapnya dalam laporan FixWebNews.', 180);
+  const shareText = `${item.title || 'Topik Utama FixWebNews'}\n\n${teaser}\n\nBaca selengkapnya di FixWebNews:\n${shareUrl}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   return `<div class="news-share-actions${compact ? ' is-compact' : ''}">
     <a class="news-share-whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Bagikan berita ke WhatsApp">
@@ -78,8 +79,7 @@ function renderHeadline(item, isSharePage = false) {
     const articleText = isSharePage
       ? `<div class="article-full-narration">${renderNarration(narration || summary)}</div>`
       : `<p class="article-summary">${escapeHtml(summary)}</p>
-         <div class="article-full-narration" data-full-narration hidden>${renderNarration(narration)}</div>
-         ${narration ? '<button class="article-read-more" type="button" data-expand-narration aria-expanded="false">Baca berita selengkapnya</button>' : ''}`;
+         <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
     body.innerHTML = `
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h1>${escapeHtml(item.title || 'Tanpa judul')}</h1>
@@ -141,8 +141,8 @@ async function loadNews() {
       return;
     }
 
-    // Homepage tetap memakai susunan berita semula. Hanya URL /share/{slug}
-    // yang mengganti headline dengan berita yang sedang dibagikan.
+    // Satu berita teratas berdasarkan is_pinned menjadi Topik Utama.
+    // Urutan berikutnya ditampilkan sebagai berita terbaru dan artikel pilihan.
     const shareMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
     if (shareMatch) {
       const requestedSlug = decodeURIComponent(shareMatch[1]);
