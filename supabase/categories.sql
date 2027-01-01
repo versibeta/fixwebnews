@@ -26,3 +26,17 @@ insert into public.categories(title,slug,description,sort_order) values
 ('Digital Tools','digital-tools','Interactive applications',5),
 ('Partnerships','partnerships','Collaboration and opportunities',6)
 on conflict(slug) do nothing;
+
+-- Keep existing article category labels in sync when a category is renamed.
+-- Requires news.category to be a text column.
+create or replace function public.sync_category_title() returns trigger
+language plpgsql security invoker set search_path = public as $$
+begin
+ if old.title is distinct from new.title then
+   update public.news set category = new.title where category = old.title;
+ end if;
+ return new;
+end;
+$$;
+create trigger categories_sync_title after update of title on public.categories
+for each row execute function public.sync_category_title();
