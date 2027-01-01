@@ -57,6 +57,27 @@ function renderNarration(value = '') {
     .join('');
 }
 
+function renderAuthorCredit(item) {
+  const name = item.author_name || 'Redaksi';
+  // Email/avatar hanya ditampilkan bila disediakan sebagai metadata publik artikel.
+  const email = String(item.author_email || '').trim();
+  const avatarUrl = String(item.author_avatar_url || '').trim();
+  const avatar = avatarUrl
+    ? `<img src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    : '<span class="article-author-fallback" aria-hidden="true">♙</span>';
+  const emailMarkup = email
+    ? `<a class="article-author-email" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`
+    : '<span class="article-author-email article-author-email-pending">Kontak redaksi</span>';
+  return `<aside class="article-author-credit" aria-label="Identitas penulis">
+    <div class="article-author-avatar">${avatar}</div>
+    <div class="article-author-details">
+      <span class="article-author-label">Ditulis oleh</span>
+      <strong>${escapeHtml(name)}</strong>
+      ${emailMarkup}
+    </div>
+  </aside>`;
+}
+
 function renderHeadline(item, isSharePage = false) {
   const article = $('.headline-article');
   if (!article) return;
@@ -86,6 +107,7 @@ function renderHeadline(item, isSharePage = false) {
       ${articleText}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       <div class="article-framework">What · Why · How · Fix</div>
+      ${isSharePage ? renderAuthorCredit(item) : ''}
       ${shareMarkup(item)}
     `;
   }
