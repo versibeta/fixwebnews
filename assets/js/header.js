@@ -89,7 +89,7 @@ function initUserDropdown() {
 
   function closeDropdown() {
 
-    dropdown.classList.remove("show");
+    dropdown.classList.remove("active");
 
     toggle.setAttribute("aria-expanded", "false");
 
@@ -101,7 +101,7 @@ function initUserDropdown() {
     event.stopPropagation();
 
     const isOpen =
-      dropdown.classList.toggle("show");
+      dropdown.classList.toggle("active");
 
     toggle.setAttribute(
       "aria-expanded",
