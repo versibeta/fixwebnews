@@ -26,6 +26,7 @@ export async function renderMediaIntoSlot(options = {}) {
   slot.innerHTML = '<div class="media-loading" role="status" aria-live="polite"><span class="media-spinner" aria-hidden="true"></span><span>Memuat video</span></div>';
   slot.classList.add('media-frame');
   slot.classList.remove('media-frame-tiktok', 'media-frame-landscape');
+  slot.closest('.headline-cover')?.classList.remove('is-tiktok');
 
   let info;
   try {
@@ -39,6 +40,7 @@ export async function renderMediaIntoSlot(options = {}) {
 
   if (info.source_type === 'tiktok') {
     slot.classList.add('media-frame-tiktok');
+    slot.closest('.headline-cover')?.classList.add('is-tiktok');
   } else {
     slot.classList.add('media-frame-landscape');
   }
