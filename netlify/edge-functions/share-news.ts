@@ -19,25 +19,25 @@ async function resolveMedia(item) {
   const url = item.media_url;
   const type = String(item.source_type || "").toLowerCase();
 
-  if (type === "mp4" || /\\.(mp4|webm|ogg)(\\?.*)?$/i.test(url)) {
+  if (type === "mp4" || /\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
     result.embedUrl = url;
     return result;
   }
 
-  const yt = url.match(/(?:youtube\\.com\\/(?:watch\\?v=|shorts\\/|embed\\/|live\\/)|youtu\\.be\\/)([A-Za-z0-9_-]{6,})/i);
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
   if (yt) {
     result.embedUrl = `https://www.youtube-nocookie.com/embed/${yt[1]}`;
     return result;
   }
 
-  const ig = url.match(/instagram\\.com\\/(?:reel|reels|p|tv)\\/([A-Za-z0-9_-]+)/i);
+  const ig = url.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
   if (ig) {
-    const kind = /instagram\\.com\\/p\\//i.test(url) ? "p" : "reel";
+    const kind = /instagram\.com\/p\//i.test(url) ? "p" : "reel";
     result.embedUrl = `https://www.instagram.com/${kind}/${ig[1]}/embed`;
     return result;
   }
 
-  if (type === "tiktok" || /tiktok\\.com/i.test(url)) {
+  if (type === "tiktok" || /tiktok\.com/i.test(url)) {
     try {
       const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, {
         headers: { "user-agent": "Mozilla/5.0 FixWebNewsShareBot/1.0" }
@@ -45,7 +45,7 @@ async function resolveMedia(item) {
       if (response.ok) {
         const data = await response.json();
         if (!result.thumbnail && data.thumbnail_url) result.thumbnail = data.thumbnail_url;
-        const id = String(data.html || "").match(/data-video-id="(\\d+)"|player\\/v1\\/(\\d+)/i);
+        const id = String(data.html || "").match(/data-video-id="(\d+)"|player\/v1\/(\d+)/i);
         const videoId = id ? id[1] || id[2] : "";
         if (videoId) result.embedUrl = `https://www.tiktok.com/player/v1/${videoId}`;
       }
@@ -72,13 +72,13 @@ async function resolveMedia(item) {
     }
   }
 
-  if (type === "drive" || /drive\\.google\\.com/i.test(url)) {
-    const drive = url.match(/drive\\.google\\.com\\/file\\/d\\/([A-Za-z0-9_-]+)/i);
+  if (type === "drive" || /drive\.google\.com/i.test(url)) {
+    const drive = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
     if (drive) result.embedUrl = `https://drive.google.com/file/d/${drive[1]}/preview`;
   }
 
-  if (type === "facebook" || /facebook\\.com|fb\\.watch/i.test(url)) {
-    if (!/facebook\\.com\\/share\\//i.test(url) && !/fb\\.watch/i.test(url)) {
+  if (type === "facebook" || /facebook\.com|fb\.watch/i.test(url)) {
+    if (!/facebook\.com\/share\//i.test(url) && !/fb\.watch/i.test(url)) {
       result.embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
     }
   }
