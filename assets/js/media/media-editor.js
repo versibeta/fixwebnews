@@ -1,4 +1,4 @@
-const ALLOWED_TYPES = new Set(['youtube', 'drive', 'tiktok', 'instagram', 'facebook', 'mp4']);
+const ALLOWED_TYPES = new Set(['youtube', 'drive', 'tiktok', 'instagram', 'facebook', 'mp4', 'image']);
 
 export function extractFirstUrl(raw = '') {
   const match = String(raw || '').match(/https?:\/\/[^\s<>"']+/i);
@@ -77,6 +77,10 @@ export function detectMediaSource(rawUrl = '', preferredType = '') {
       url,
       videoId: driveId,
     };
+  }
+
+  if (/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(parsed?.pathname || url)) {
+    return { source_type: 'image', kind: 'image', embedUrl: url, url, videoId: null };
   }
 
   if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed?.pathname || url)) {
@@ -203,6 +207,8 @@ export function buildMediaPreviewHtml(info, escapeHtml = escapeHtmlFallback) {
   if (!info || info.kind === 'empty') {
     return `<div class="preview-meta"><span>Opsional: kosongkan jika berita tanpa video, atau tempel tautan video.</span></div>`;
   }
+
+  if (info.kind === 'image' && info.embedUrl) return `<img src="${escapeHtml(info.embedUrl)}" alt="Pratinjau gambar" style="max-width:100%;max-height:240px;object-fit:contain">`;
 
   if (info.kind === 'video' && info.embedUrl) {
     return `
