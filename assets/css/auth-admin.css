@@ -1,0 +1,33 @@
+.user-menu { position: relative; }
+.user-dropdown { min-width: 220px; padding: 10px; }
+.user-dropdown button { display:block; width:100%; padding:10px 12px; border:0; border-radius:7px; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.user-dropdown button:hover { background:rgba(127,127,127,.14); }
+.auth-dropdown-meta { display:grid; gap:3px; padding:8px 10px 12px; }
+.auth-dropdown-meta small,.auth-dropdown-note { color:#8b949e; font-size:12px; overflow-wrap:anywhere; }
+#login-link img,.auth-avatar-fallback { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+.auth-avatar-fallback { display:grid; place-items:center; background:#30363d; color:#e6edf3; font-weight:700; }
+.fixweb-admin-panel { position:fixed; z-index:2000; inset:8% max(12px,calc((100vw - 760px)/2)); max-height:84vh; overflow:auto; padding:18px; color:#e6edf3; background:#161b22; border:1px solid #30363d; border-radius:14px; box-shadow:0 22px 80px rgba(0,0,0,.48); }
+.fixweb-admin-panel[hidden] { display:none; }
+.fixweb-admin-head,.fixweb-admin-row,.fixweb-admin-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.fixweb-admin-head { padding-bottom:14px; border-bottom:1px solid #30363d; }
+.fixweb-admin-head>div:first-child { display:grid; gap:2px; }
+.fixweb-admin-head small,.fixweb-admin-row small { display:block; color:#8b949e; font-size:12px; }
+.fixweb-admin-head button,.fixweb-admin-actions button { border:1px solid #484f58; border-radius:7px; padding:7px 10px; background:#21262d; color:#e6edf3; cursor:pointer; }
+.fixweb-admin-row { padding:12px 0; border-bottom:1px solid #30363d; }
+.fixweb-admin-row>div:first-child { min-width:0; }
+.fixweb-admin-row strong { display:block; overflow-wrap:anywhere; }
+.fixweb-admin-error { color:#fda4af; }
+#editorBackdrop { position:fixed; inset:0; z-index:2100; background:rgba(0,0,0,.68); }
+#editorModal { position:fixed; z-index:2101; inset:5% max(12px,calc((100vw - 680px)/2)); max-height:90vh; overflow:auto; padding:20px; color:#e6edf3; background:#161b22; border:1px solid #30363d; border-radius:14px; box-shadow:0 22px 80px rgba(0,0,0,.5); }
+#editorModal.hidden,#editorBackdrop.hidden { display:none!important; }
+#editorModal .profile-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+#editorModal h2 { color:#e6edf3; font-size:20px; }
+#editorModal .field-row { display:grid; gap:6px; margin:12px 0; }
+#editorModal label { color:#c9d1d9; font-size:13px; }
+#editorModal input,#editorModal textarea,#editorModal select { width:100%; padding:10px; border:1px solid #484f58; border-radius:7px; background:#0d1117; color:#e6edf3; }
+#editorModal input[type=checkbox] { width:auto; min-height:auto; }
+#editorModal .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+#editorModal button { padding:8px 12px; border:1px solid #484f58; border-radius:7px; background:#21262d; color:#e6edf3; }
+#editorModal .media-preview-box { overflow:hidden; border-radius:10px; background:#0d1117; }
+#editorModal .preview-meta { padding:10px; color:#8b949e; font-size:12px; }
+@media(max-width:520px) { .fixweb-admin-panel { inset:4% 8px; padding:13px; } .fixweb-admin-row { align-items:flex-start; flex-direction:column; } #editorModal { inset:3% 8px; padding:14px; } }
