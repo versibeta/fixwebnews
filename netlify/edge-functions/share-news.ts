@@ -118,15 +118,13 @@ export default async (request) => {
   const canonical = `${SITE_URL}/share/${encodeURIComponent(item.slug)}`;
   const media = await resolveMedia(item);
   const imageUrl = media.thumbnail;
-  const videoHtml = media.embedUrl
-    ? (String(item.source_type).toLowerCase() === "mp4"
-      ? `<div class="video-wrap"><video src="${escapeHtml(media.embedUrl)}" controls playsinline preload="metadata"></video></div>`
-      : `<div class="video-wrap"><iframe src="${escapeHtml(media.embedUrl)}" title="Video berita ${escapeHtml(item.source_type || "")}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`)
-    : "";
+  // Halaman share hanya menampilkan cover; tombol play membuka URL media asli.
   const mediaLink = item.media_url
     ? `<p class="media-link"><a href="${escapeHtml(item.media_url)}" target="_blank" rel="noopener noreferrer">Buka video asli di ${escapeHtml(item.source_type || "sumber")}</a></p>`
     : "";
-  const imageTag = imageUrl ? `<img class="cover" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}">` : "";
+  const imageTag = imageUrl
+    ? `<a class="share-cover" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer" aria-label="Putar video sumber"><img class="cover" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}"><span class="play-badge" aria-hidden="true">▶</span></a>`
+    : `<a class="share-cover share-cover-placeholder" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer"><span class="placeholder-brand">FIXWEB NEWS</span><span class="play-badge" aria-hidden="true">▶</span></a>`;
   const ogImage = imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}"><meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : "";
   const whatsappText = `${title}\n\n${description}\n\n${item.narration || ""}\n\nBaca selengkapnya: ${canonical}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
@@ -139,6 +137,14 @@ export default async (request) => {
 <title>${escapeHtml(title)} | FixWebNews</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${escapeHtml(canonical)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/header.css">
+<link rel="stylesheet" href="/assets/css/navigation.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<link rel="stylesheet" href="/assets/css/refined-ui.css">
 <meta property="og:site_name" content="FixWebNews">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${escapeHtml(title)}">
@@ -149,16 +155,19 @@ ${ogImage}
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#24292f;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:820px;margin:32px auto;padding:0 16px}.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#57606a}.card{margin-top:14px;background:#fff;border:1px solid #d0d7de;border-radius:12px;overflow:hidden}.cover{display:block;width:100%;max-height:460px;object-fit:cover;background:#161b22}.video-wrap{position:relative;width:100%;aspect-ratio:9/16;max-width:460px;margin:0 auto;background:#000;overflow:hidden}.video-wrap iframe,.video-wrap video{display:block;width:100%;height:100%;min-height:460px;border:0;object-fit:contain;background:#000}.content{padding:24px}.category{font-size:12px;font-weight:700;letter-spacing:1px;color:#57606a;text-transform:uppercase}.content h1{font:700 clamp(25px,5vw,38px)/1.25 Georgia,serif;margin:8px 0 14px}.summary{font-size:18px;color:#57606a}.story p{margin:0 0 1em}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.actions a{display:inline-block;padding:10px 15px;border-radius:7px;background:#16803c;color:white;text-decoration:none;font-weight:700}.actions a.secondary{background:#24292f}.media-link a{color:#0969da}.meta{color:#6e7781;font-size:13px;border-top:1px solid #d8dee4;padding-top:14px;margin-top:18px}
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#24292f;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:820px;margin:32px auto;padding:0 16px}.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#57606a}.card{margin-top:14px;background:#fff;border:1px solid #d0d7de;border-radius:12px;overflow:hidden}.share-cover{position:relative;display:block;width:100%;max-height:520px;overflow:hidden;background:#161b22}.cover{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;background:#161b22}.play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:30px;box-shadow:0 3px 18px rgba(0,0,0,.35)}.share-cover:hover .play-badge{background:#0969da}.share-cover-placeholder{min-height:230px;display:grid;place-items:center;background:linear-gradient(135deg,#182438,#303f55);color:#fff}.placeholder-brand{font-size:24px;font-weight:800;letter-spacing:3px}.video-wrap{display:none}.content{padding:24px}
+.category{font-size:12px;font-weight:700;letter-spacing:1px;color:#57606a;text-transform:uppercase}.content h1{font:700 clamp(25px,5vw,38px)/1.25 Georgia,serif;margin:8px 0 14px}.summary{font-size:18px;color:#57606a}.story p{margin:0 0 1em}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.actions a{display:inline-block;padding:10px 15px;border-radius:7px;background:#16803c;color:white;text-decoration:none;font-weight:700}.actions a.secondary{background:#24292f}.media-link a{color:#0969da}.meta{color:#6e7781;font-size:13px;border-top:1px solid #d8dee4;padding-top:14px;margin-top:18px}.share-news-page{max-width:1000px;min-height:65vh}.share-news-page .headline-article{max-width:900px;margin:0 auto}.share-news-page .article-body{padding:24px}.share-news-page .article-body h1{font-size:clamp(25px,4vw,38px)}.share-news-page .article-summary{font-size:18px;color:#57606a}.share-news-page .story{color:#24292f}.share-news-page .share-cover{border-radius:6px 6px 0 0}
 </style>
 </head>
 <body>
-<main class="wrap">
-<div class="brand">FIXWEB NEWS · BEYOND NEWS, TOWARDS SOLUTIONS</div>
-<article class="card">
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div id="header-placeholder"></div>
+<div id="navigation-placeholder"></div>
+<main id="main-content" class="news-home share-news-page">
+<div class="edition-bar"><span>HOME / BERITA / BAGIKAN</span><span>FIXWEB NEWS</span></div>
+<article class="headline-article">
 ${imageTag}
-${videoHtml}
-<div class="content">
+<div class="article-body">
 <div class="category">${escapeHtml(item.category || "Berita")}</div>
 <h1>${escapeHtml(title)}</h1>
 <p class="summary">${escapeHtml(description)}</p>
@@ -169,6 +178,9 @@ ${mediaLink}
 </div>
 </article>
 </main>
+<footer class="news-footer"><strong>FIXWEB NEWS</strong><p>Beyond News, Towards Solutions.</p><small>© 2027 FixWeb News</small></footer>
+<script src="/assets/js/header.js" defer></script>
+<script src="/assets/js/navigation.js" defer></script>
 </body>
 </html>`;
   return new Response(html, {
