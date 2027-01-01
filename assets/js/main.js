@@ -276,10 +276,25 @@ async function refreshAdmin() {
     </article>`).join('') : '<p>Belum ada berita.</p>';
 }
 
+// Public news media; write access is enforced by Storage RLS.
+async function uploadNewsMedia(file) {
+  if (!isStaff() || !state.session?.user?.id) throw new Error('Silakan login sebagai admin.');
+  const image = ['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type);
+  const video = ['video/mp4','video/webm','video/quicktime'].includes(file.type);
+  if (!image && !video) throw new Error('Format tidak didukung. Gunakan JPG, PNG, WebP, GIF, AVIF, MP4, WebM atau MOV.');
+  if (file.size > 50 * 1024 * 1024) throw new Error('Ukuran maksimum 50 MB.');
+  const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[file.type];
+  const path = 'upload/' + state.session.user.id + '/' + crypto.randomUUID() + '.' + ext;
+  const bucket = supabase.storage.from('news-media');
+  const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  return { url: bucket.getPublicUrl(path).data.publicUrl, type: image ? 'image' : 'video' };
+}
+
 async function openMediaEditor(item) {
   if (!isStaff()) return;
   openEditorModal({
-    mode: 'edit-media', initialValues: item,
+    mode: 'edit-media', initialValues: item, uploadMedia: uploadNewsMedia,
     onSubmit: async (values) => {
       const mediaUrl = String(values.media_url || '').trim();
       const poster = String(values.poster_url || '').trim();
@@ -298,6 +313,7 @@ function openNewsEditor(item = null) {
   if (!isStaff()) return;
   openEditorModal({
     mode: item ? 'edit' : 'create',
+    uploadMedia: uploadNewsMedia,
     categories: CATEGORIES,
     initialValues: item ? { ...item, body: editorialToMarkdown(item) } : {
       title: '', category: 'Umum', body: '', narration: '', media_url: '',
