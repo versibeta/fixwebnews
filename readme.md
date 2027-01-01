@@ -35,7 +35,7 @@ Repository ini adalah **pusat pengembangan utama dan sumber kebenaran proyek** u
 
 Repository terkait:
 - `versibeta/fixwebnews` — repository utama yang dipelihara dan dikembangkan.
-- `versibeta/media` — sumber modul media yang sedang diintegrasikan; pertahankan sebagai referensi/rollback sampai integrasi dan pengujian FixWebNews terverifikasi.
+- `versibeta/fixweb` — sumber Video Publishing & Social Sharing (sinkronisasi video, FFmpeg cover, Open Graph share pages, dan manifest); salin dan adaptasi setelah audit dependensi, jangan memindahkan atau menghapus sumber.\n- `versibeta/media` — sumber Media Engine (editor, resolver, renderer, dan CSS); pertahankan sebagai referensi/rollback sampai integrasi dan pengujian FixWebNews terverifikasi.
 - `versibeta/fixweb-media` — referensi historis bila diperlukan, bukan pusat pengembangan aktif.
 
 Jangan mengembangkan dua produk terpisah. Media Engine dan Content Management akan menjadi modul dalam satu produk FixWebNews. Pemindahan kode dilakukan bertahap setelah struktur, dependensi, dan perilaku yang sudah berjalan diperiksa. Jangan menghapus atau menimpa fungsi yang bekerja tanpa pemeriksaan.
@@ -191,7 +191,7 @@ README ini menjadi peta awal. Detail teknis dan status harian/pekerjaan harus di
 - Perbaikan preview TikTok di repository `versibeta/media` telah dikonfirmasi pengguna berfungsi. Commit yang perlu dipertahankan:
   - `4662a7494c16f7081624d612783ca34b8cef2aa4` — restore async media preview menggunakan resolver bersama.
   - `8cf9dbc2eca4e4b6e049f719aa3e28ffe5d051b9` — mencegah preview lama muncul ketika URL sedang diubah.
-- Belum berarti integrasi media ke FixWebNews selesai; lakukan audit dan migrasi bertahap.
+- Tiga file inti Media Engine telah disalin ke `assets/js/media/` dan `assets/css/media/`; belum terhubung penuh ke halaman artikel/admin dan belum diuji di browser FixWebNews.\n- Materi video publishing dari `versibeta/fixweb/video/` belum disalin; integrasikan setelah audit workflow dan dependensinya.
 - Pendanaan/sponsor dibahas setelah prototipe reliable dan kelayakan penggunaan dapat ditunjukkan.
 
 **Langkah kerja berikutnya:** audit file aktual FixWebNews dan repository media, buat peta migrasi file/dependensi, lalu integrasikan modul media tanpa merusak desain dan fungsi yang sudah berjalan.
