@@ -52,6 +52,10 @@ export async function renderMediaIntoSlot(options = {}) {
     slot.classList.add('media-frame-landscape');
   }
 
+  if (info.kind === 'image' && info.embedUrl) {
+    slot.innerHTML = `<img src="${escapeHtml(info.embedUrl)}" alt="Gambar berita" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">`;
+    return;
+  }
   if (info.kind === 'video' && info.embedUrl) {
     slot.innerHTML = `<video src="${escapeHtml(info.embedUrl)}" controls playsinline preload="metadata"></video>`;
     return;
