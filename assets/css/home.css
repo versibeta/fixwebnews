@@ -740,3 +740,24 @@
   }
 
 }
+
+
+/* Topik Utama — tautan menuju artikel lengkap */
+.article-read-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 14px;
+  padding: 9px 13px;
+  border: 1px solid #57606a;
+  border-radius: 5px;
+  color: #24292f;
+  background: #f6f8fa;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.article-read-link:hover {
+  background: #eaeef2;
+  border-color: #24292f;
+}
