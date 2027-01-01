@@ -2,107 +2,70 @@
 
 **Tanggal pencatatan:** 1 Januari 2027  
 **Repository utama:** `versibeta/fixwebnews`  
-**Branch yang diperiksa:** `main`  
-**Tahap:** Prototype / perintisan kelayakan
+**Branch:** `main`  
+**Tahap:** Prototype / integrasi awal
 
-## 1. Tujuan produk
+## 1. Tujuan
+Membangun satu portal berita digital yang sederhana, profesional, mobile-first, nyaman dibaca, dan memiliki sistem editorial serta media yang dapat dikembangkan bertahap.
 
-Membangun portal berita/majalah digital Indonesia yang sederhana, profesional, modern, nyaman dibaca, dan mudah digunakan. Fokus pada kualitas pengalaman pembaca, bukan banyaknya menu atau fitur.
+## 2. Keputusan produk terbaru
+- Semua material dan pengembangan final dikonsolidasikan ke `versibeta/fixwebnews`.
+- Materi dari `versibeta/fixweb` dan `versibeta/media` disalin dan diadaptasi; repository sumber tidak dipindahkan atau dihapus.
+- Pertahankan desain majalah tiga kolom sebagai baseline.
+- Arah visual awal: putih/netral, tipografi rapi, sedikit aksen, minim ornamen.
+- Header: hamburger di kiri, brand di sebelahnya, login/profil di kanan.
+- Artikel dapat berisi teks, gambar, video, kombinasi, atau tanpa media.
+- Supabase tetap backend prototipe; video besar tidak otomatis disimpan/disalurkan melalui Supabase.
 
-Desain tiga kolom yang sudah dirintis menjadi baseline. Jangan melakukan redesign besar tanpa alasan dan persetujuan.
+## 3. Perubahan yang sudah diterapkan di repository utama
+### UI awal
+- `components/header.html`: urutan header diubah menjadi hamburger kiri, brand, lalu akses akun kanan.
+- `assets/css/refined-ui.css`: tema terang minimalis ditambahkan sebagai stylesheet lapisan, tanpa menghapus CSS editorial lama.
+- `index.html`: memuat stylesheet tema terang dan stylesheet renderer media.
 
-## 2. Struktur yang teridentifikasi saat pemeriksaan
+### Media Engine yang sudah disalin
+Salinan berikut berasal dari `versibeta/media`:
+- `assets/js/media/media-editor.js` — editor dan resolver media, termasuk resolver URL pendek TikTok.
+- `assets/js/media/media-renderer.js` — renderer video, iframe, thumbnail, dan fallback.
+- `assets/css/media/media-renderer.css` — gaya komponen media.
 
-- `index.html`
-- `readme.md`
-- `components/header.html`
-- `components/navigation.html`
-- `data/categories.json`
-- `assets/css/style.css`
-- `assets/css/home.css`
-- `assets/css/header.css`
-- `assets/css/navigation.css`
-- `assets/css/header.-1 css` (nama file perlu ditinjau; jangan dihapus sebelum diketahui apakah masih digunakan)
-- `assets/js/header.js`
-- `assets/js/navigation.js`
+Commit sumber media yang dipertahankan:
+- `4662a7494c16f7081624d612783ca34b8cef2aa4`
+- `8cf9dbc2eca4e4b6e049f719aa3e28ffe5d051b9`
 
-Daftar ini adalah struktur yang teridentifikasi pada pemeriksaan 1 Januari 2027, bukan inventaris lengkap atau audit seluruh dependensi.
+Commit integrasi:
+- `41dc62a5acc236f42e88534c12536b2f0f9caa77`
+- `2ce55134ea2983292c559eec8541f6397b97fe6d`
+- `1c2cd74223401b1ad041fbb16aa77fa8afe4239b`
+- `2c60c46ff55d7af55c16aa53d4ceb228e2b6eb0a`
+- `8cf3fd94772ad3b6212dd28397ea467908962b2f`
+- `fe22de71d2059ad4694396cc2fed51e4eeb69631`
+- `(lihat commit pemuatan stylesheet media pada riwayat terbaru)`
 
-## 3. Kondisi yang diketahui
+## 4. Belum terintegrasi / belum diverifikasi
+- Media Editor belum dihubungkan ke alur admin/CRUD FixWebNews.
+- Renderer belum dipanggil dari komponen artikel/beranda.
+- Fungsi video publishing dari `versibeta/fixweb/video/` (workflow FFmpeg, generate cover, Open Graph share page, dan manifest) belum disalin.
+- Belum dilakukan pengujian browser langsung atas tema baru, hamburger, dropdown akun, drawer navigasi, dan media renderer.
+- Belum ada bukti integrasi Supabase/CRUD artikel yang selesai.
 
-### Terdokumentasi
-- Repository `versibeta/fixwebnews` ditetapkan sebagai pusat pengembangan utama.
-- `versibeta/media` dipertahankan sebagai sumber modul media dan rollback sementara.
-- `versibeta/fixweb-media` merupakan referensi historis, bukan pusat pengembangan aktif.
-- Supabase adalah backend awal yang direncanakan/dipilih; skema aktual tetap harus diperiksa.
-- Desain sederhana, profesional, mobile-first, dan baseline tiga kolom telah disepakati.
-- Artikel ditargetkan mendukung teks saja, gambar, video, atau kombinasi.
-- README sudah memuat visi, prinsip desain, arsitektur sasaran, tahapan, dan aturan kesinambungan.
+## 5. Sumber modul dan strategi konsolidasi
+| Repository sumber | Materi | Status |
+|---|---|---|
+| `versibeta/fixweb` | Video publishing, cover otomatis, metadata sosial, share pages, manifest | Akan disalin setelah audit dependensi |
+| `versibeta/media` | Media editor, resolver, renderer, CSS | Tiga file inti sudah disalin |
+| `versibeta/fixwebnews` | Portal utama, desain tiga kolom, header, dokumentasi | Repository pusat |
 
-### Dikonfirmasi pengguna pada repository sumber media
-Pada `versibeta/media`, preview TikTok pada beranda dan formulir edit media telah dikonfirmasi pengguna berfungsi setelah perbaikan:
-- `4662a7494c16f7081624d612783ca34b8cef2aa4` — restore async media preview menggunakan resolver bersama.
-- `8cf9dbc2eca4e4b6e049f719aa3e28ffe5d051b9` — mencegah preview lama tampil saat URL sedang diubah.
+Repository sumber tetap utuh untuk referensi dan rollback. Tidak ada penghapusan atau pemindahan sumber.
 
-Konfirmasi ini berlaku untuk repository sumber `media`, bukan bukti bahwa Media Engine sudah terintegrasi ke FixWebNews.
+## 6. Prioritas berikutnya
+1. Uji tampilan homepage di desktop dan Android; perbaiki detail berdasarkan hasil nyata.
+2. Hubungkan `renderMediaIntoSlot()` ke kartu/halaman artikel.
+3. Hubungkan `openEditorModal()` ke halaman administrasi.
+4. Audit dan salin workflow video dari FixWeb beserta dependensinya: FFmpeg, cover, share page, metadata Open Graph, manifest.
+5. Satukan metadata artikel dan media tanpa membuat backend/database ganda.
+6. Uji URL TikTok, YouTube, Instagram, Facebook, MP4/WebM, foto, dan artikel tanpa media.
+7. Perbarui dokumen ini setiap ada perubahan dan hasil pengujian.
 
-## 4. Belum diverifikasi / belum boleh dianggap selesai
-
-- Audit lengkap seluruh file dan dependensi FixWebNews.
-- Pemeriksaan tampilan aktual tiga kolom pada desktop dan Android.
-- Integrasi Media Engine ke repository utama.
-- Kesesuaian Supabase project, tabel, relasi, Auth, dan RLS.
-- CRUD artikel dan kategori.
-- Preview/publish workflow.
-- Pengujian URL TikTok, YouTube, Instagram, Facebook, MP4/WebM, gambar, dan artikel tanpa media di FixWebNews.
-- Status domain mapping dan deployment terbaru.
-- Uji keamanan, performa, backup, dan kuota.
-
-Jangan menyimpulkan hal-hal tersebut sudah berjalan hanya berdasarkan rencana atau isi README.
-
-## 5. Keputusan yang tidak boleh hilang
-
-1. Satu produk terintegrasi: FixWebNews.
-2. Repository utama: `versibeta/fixwebnews`.
-3. Jangan mengembangkan FixWebNews dan Media sebagai dua produk terpisah.
-4. Jangan menghapus repository `versibeta/media` sampai migrasi dan pengujian terverifikasi.
-5. Gunakan satu backend Supabase sebagai sumber data/auth tahap awal; hindari database ganda.
-6. Pertahankan desain tiga kolom yang sudah dirintis.
-7. UI harus sederhana, profesional, modern, dan nyaman terutama di ponsel.
-8. Media opsional: tidak ada media berarti tidak ada kotak media kosong.
-9. Prototype harus hemat biaya, reliable, dan tidak buntu untuk ditingkatkan.
-10. Sponsor/pendanaan dipertimbangkan setelah kelayakan produk dan kebutuhan infrastruktur dapat dibuktikan.
-
-## 6. Prioritas kerja berikutnya
-
-### Prioritas 1 — Audit sebelum integrasi
-- Periksa `index.html`, semua CSS, semua JS, komponen, dan konfigurasi deployment.
-- Petakan pemanggilan file, import, selector DOM, event, dan dependensi.
-- Ambil versi terbaru repository `versibeta/media`; periksa editor, renderer, CSS, HTML, dan konfigurasi terkait.
-- Susun tabel migrasi: sumber → target → dependensi → perubahan → risiko.
-
-### Prioritas 2 — Integrasi Media Engine
-- Integrasikan secara bertahap tanpa merusak desain yang ada.
-- Pertahankan resolver TikTok dan preview editor yang sudah berfungsi di repository sumber.
-- Pastikan artikel mendukung gambar, video, kombinasi, dan tanpa media.
-
-### Prioritas 3 — Data dan Content Management
-- Audit Supabase yang benar-benar digunakan.
-- Dokumentasikan skema aktual sebelum mengubah tabel.
-- Implementasikan autentikasi, peran, CRUD, draft, preview, dan publish secara bertahap.
-
-### Prioritas 4 — Reliability
-- Uji Android dan desktop.
-- Uji semua variasi media dan kondisi error.
-- Catat hasil uji, masalah terbuka, dan commit.
-
-## 7. Aturan memperbarui dokumen ini
-
-Setiap sesi kerja yang menghasilkan perubahan harus memperbarui:
-- Status fitur: belum dimulai / dikerjakan / diterapkan / diuji / terverifikasi.
-- File yang berubah dan alasan perubahan.
-- Commit GitHub.
-- Hasil pengujian dan perangkat/browser yang digunakan.
-- Masalah terbuka dan satu langkah kerja berikutnya.
-
-**Sumber kebenaran:** kode dan dokumen di repository. Percakapan baru harus memulai dari pemeriksaan status repository terbaru, bukan membuat ulang proyek dari asumsi.
+## 7. Aturan verifikasi
+Status "disalin" tidak sama dengan "terintegrasi". Status "terintegrasi" tidak sama dengan "teruji". Jangan menyatakan fitur berfungsi sebelum diuji pada halaman FixWebNews di browser/perangkat nyata.
