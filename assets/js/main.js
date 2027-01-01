@@ -1,12 +1,16 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { renderMediaIntoSlot } from './media/media-renderer.js';
+import { openEditorModal, closeEditorModal, detectMediaSource } from './media/media-editor.js';
 
-// Shared FixWeb Supabase project: reuses the existing media repository config.
 const SUPABASE_URL = 'https://ftptfbgedkmxalaarfak.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
+
+const state = { session: null, profile: null, news: [] };
+const CATEGORIES = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya', 'Liputan', 'Umum'];
+const $ = (selector, root = document) => root.querySelector(selector);
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (ch) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -19,24 +23,25 @@ const formatDate = (value) => {
     day: 'numeric', month: 'short', year: 'numeric'
   }).format(date);
 };
-
 const textExcerpt = (value = '', max = 180) => {
   const text = String(value).trim();
   return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
 };
+const isStaff = () => Boolean(state.profile && !state.profile.is_banned &&
+  ['admin', 'super_user'].includes(state.profile.role));
 
 function renderEmpty(target, message) {
   if (target) target.innerHTML = `<p class="article-summary">${escapeHtml(message)}</p>`;
 }
 
 function renderHeadline(item) {
-  const article = document.querySelector('.headline-article');
+  const article = $('.headline-article');
   if (!article) return;
-  const cover = article.querySelector('.headline-cover');
-  const body = article.querySelector('.article-body');
+  const cover = $('.headline-cover', article);
+  const body = $('.article-body', article);
   if (cover) {
     cover.innerHTML = '<div class="headline-media-slot"></div>';
-    const slot = cover.querySelector('.headline-media-slot');
+    const slot = $('.headline-media-slot', cover);
     if (item.media_url && item.source_type && item.source_type !== 'none') {
       void renderMediaIntoSlot({ slot, url: item.media_url, sourceType: item.source_type });
     } else if (item.poster_url) {
@@ -58,7 +63,7 @@ function renderHeadline(item) {
 }
 
 function renderLatest(items) {
-  const list = document.querySelector('.latest-list');
+  const list = $('.latest-list');
   if (!list) return;
   if (!items.length) return renderEmpty(list, 'Belum ada berita yang diterbitkan.');
   list.innerHTML = items.slice(0, 6).map((item) => `
@@ -71,7 +76,7 @@ function renderLatest(items) {
 }
 
 function renderSecondary(items) {
-  const grid = document.querySelector('.article-grid');
+  const grid = $('.article-grid');
   if (!grid) return;
   const selected = items.slice(1, 5);
   if (!selected.length) return renderEmpty(grid, 'Belum ada artikel pilihan lainnya.');
@@ -88,42 +93,197 @@ function renderSecondary(items) {
 }
 
 async function loadNews() {
-  const headline = document.querySelector('.headline-article');
-  if (headline) headline.setAttribute('aria-busy', 'true');
+  const headline = $('.headline-article');
+  headline?.setAttribute('aria-busy', 'true');
   try {
-    const { data, error } = await supabase
-      .from('news')
-      .select('*')
+    const { data, error } = await supabase.from('news').select('*')
       .eq('status', 'published')
       .order('is_pinned', { ascending: false })
       .order('published_at', { ascending: false, nullsFirst: false })
-      .order('created_at', { ascending: false })
-      .limit(30);
+      .order('created_at', { ascending: false }).limit(30);
     if (error) throw error;
-
-    const items = Array.isArray(data) ? data : [];
-    if (!items.length) {
-      renderEmpty(document.querySelector('.latest-list'), 'Belum ada berita yang diterbitkan.');
-      renderEmpty(document.querySelector('.article-body'), 'Belum ada berita utama.');
-      renderEmpty(document.querySelector('.article-grid'), 'Belum ada artikel pilihan.');
+    state.news = Array.isArray(data) ? data : [];
+    if (!state.news.length) {
+      renderEmpty($('.latest-list'), 'Belum ada berita yang diterbitkan.');
+      renderEmpty($('.article-body'), 'Belum ada berita utama.');
+      renderEmpty($('.article-grid'), 'Belum ada artikel pilihan.');
       return;
     }
-    renderHeadline(items[0]);
-    renderLatest(items);
-    renderSecondary(items);
-    console.info(`FixWebNews: ${items.length} berita diterima dari Supabase.`);
+    renderHeadline(state.news[0]);
+    renderLatest(state.news);
+    renderSecondary(state.news);
   } catch (error) {
-    console.error('FixWebNews gagal memuat berita dari Supabase:', error);
-    const message = `Berita belum dapat dimuat dari database: ${error.message || 'periksa koneksi dan kebijakan RLS'}`;
-    renderEmpty(document.querySelector('.latest-list'), message);
-    renderEmpty(document.querySelector('.article-body'), message);
+    console.error('FixWebNews gagal memuat berita:', error);
+    const message = `Berita belum dapat dimuat: ${error.message || 'periksa koneksi dan RLS'}`;
+    renderEmpty($('.latest-list'), message);
+    renderEmpty($('.article-body'), message);
   } finally {
-    if (headline) headline.removeAttribute('aria-busy');
+    headline?.removeAttribute('aria-busy');
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const year = document.getElementById('current-year');
+function ensureAdminUi() {
+  if ($('#fixweb-admin-panel')) return;
+  const panel = document.createElement('section');
+  panel.id = 'fixweb-admin-panel';
+  panel.className = 'fixweb-admin-panel';
+  panel.hidden = true;
+  panel.innerHTML = `
+    <div class="fixweb-admin-head"><div><strong>Kelola Berita</strong><small>Panel redaksi</small></div>
+      <div><button type="button" id="fixweb-add-news">+ Berita</button><button type="button" id="fixweb-close-admin" aria-label="Tutup">×</button></div>
+    </div>
+    <div id="fixweb-admin-list"><p>Memuat daftar berita…</p></div>`;
+  document.body.append(panel);
+  $('#fixweb-close-admin', panel).addEventListener('click', () => { panel.hidden = true; });
+  $('#fixweb-add-news', panel).addEventListener('click', () => openNewsEditor());
+  $('#fixweb-admin-list', panel).addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-news-action]');
+    if (!button || !isStaff()) return;
+    const item = state.news.find((row) => String(row.id) === button.dataset.id);
+    if (!item) return;
+    if (button.dataset.newsAction === 'edit') openNewsEditor(item);
+    if (button.dataset.newsAction === 'delete') {
+      if (!confirm('Hapus berita ini? Tindakan ini tidak dapat dibatalkan.')) return;
+      const { error } = await supabase.from('news').delete().eq('id', item.id);
+      if (error) return alert(`Gagal menghapus berita: ${error.message}`);
+      await refreshAdmin();
+      await loadNews();
+    }
+  });
+}
+
+async function refreshAdmin() {
+  if (!isStaff()) return;
+  const list = $('#fixweb-admin-list');
+  if (!list) return;
+  list.innerHTML = '<p>Memuat daftar berita…</p>';
+  const { data, error } = await supabase.from('news').select('*')
+    .order('created_at', { ascending: false }).limit(50);
+  if (error) {
+    list.innerHTML = `<p class="fixweb-admin-error">Tidak dapat membaca berita: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  state.news = Array.isArray(data) ? data : [];
+  list.innerHTML = state.news.length ? state.news.map((item) => `
+    <article class="fixweb-admin-row">
+      <div><strong>${escapeHtml(item.title || 'Tanpa judul')}</strong><small>${escapeHtml(item.category || 'Umum')} · ${escapeHtml(item.status || 'draft')} · ${escapeHtml(formatDate(item.created_at))}</small></div>
+      <div class="fixweb-admin-actions"><button type="button" data-news-action="edit" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" data-news-action="delete" data-id="${escapeHtml(item.id)}">Hapus</button></div>
+    </article>`).join('') : '<p>Belum ada berita.</p>';
+}
+
+function openNewsEditor(item = null) {
+  if (!isStaff()) return;
+  openEditorModal({
+    mode: item ? 'edit' : 'create',
+    categories: CATEGORIES,
+    initialValues: item ? { ...item, body: item.narration || '' } : {
+      title: '', category: 'Umum', body: '', narration: '', media_url: '',
+      source_type: 'none', status: 'draft', author_name: state.profile?.full_name || 'Redaksi',
+      is_pinned: false
+    },
+    onSubmit: async (values) => {
+      const mediaUrl = String(values.media_url || '').trim();
+      const detected = mediaUrl ? detectMediaSource(mediaUrl, values.source_type) : { source_type: 'none' };
+      const status = values.status || 'draft';
+      const payload = {
+        title: String(values.title || '').trim(),
+        category: values.category || 'Umum',
+        narration: String(values.body || '').trim(),
+        media_url: mediaUrl || null,
+        source_type: mediaUrl ? (detected.source_type || 'mp4') : 'none',
+        is_pinned: Boolean(values.is_pinned),
+        status,
+        published_at: status === 'published' ? (item?.published_at || new Date().toISOString()) : (item?.published_at || null),
+        author_name: String(values.author_name || '').trim() || state.profile?.full_name || 'Redaksi',
+        author_id: item?.author_id || state.session?.user?.id || null,
+        updated_at: new Date().toISOString(),
+        updated_by: state.session?.user?.id || null
+      };
+      const request = item
+        ? supabase.from('news').update(payload).eq('id', item.id)
+        : supabase.from('news').insert(payload);
+      const { error } = await request;
+      if (error) return alert(`Gagal menyimpan berita: ${error.message}`);
+      closeEditorModal();
+      await refreshAdmin();
+      await loadNews();
+    }
+  });
+}
+
+async function loadProfile() {
+  const user = state.session?.user;
+  if (!user) { state.profile = null; updateAccountUi(); return; }
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) {
+    console.warn('Profil Supabase tidak dapat dibaca:', error.message);
+    state.profile = null;
+  } else {
+    state.profile = data || null;
+  }
+  updateAccountUi();
+}
+
+function updateAccountUi() {
+  const toggle = $('#login-link');
+  const dropdown = $('#user-dropdown');
+  if (!toggle || !dropdown) return;
+  const user = state.session?.user;
+  const staff = isStaff();
+  if (!user) {
+    toggle.innerHTML = '<span aria-hidden="true">♙</span>';
+    dropdown.innerHTML = '<div class="auth-dropdown-meta"><strong>Tamu</strong><small>Masuk untuk mengelola berita</small></div><button type="button" data-auth-action="signin">Masuk dengan Google</button>';
+  } else {
+    const profile = state.profile;
+    const displayName = profile?.full_name || user.email || 'Pengguna';
+    const avatar = profile?.avatar_url
+      ? `<img src="${escapeHtml(profile.avatar_url)}" alt="" />`
+      : `<span class="auth-avatar-fallback">${escapeHtml(displayName.slice(0, 1).toUpperCase())}</span>`;
+    toggle.innerHTML = avatar;
+    dropdown.innerHTML = `<div class="auth-dropdown-meta"><strong>${escapeHtml(displayName)}</strong><small>${escapeHtml(user.email || '')} · ${escapeHtml(profile?.role || 'reader')}</small></div>
+      ${staff ? '<button type="button" data-auth-action="admin">Panel Redaksi</button>' : '<p class="auth-dropdown-note">Akun pembaca</p>'}
+      <button type="button" data-auth-action="signout">Keluar</button>`;
+  }
+  dropdown.querySelectorAll('[data-auth-action]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      dropdown.classList.remove('show');
+      if (button.dataset.authAction === 'signin') {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) alert(`Gagal memulai login: ${error.message}`);
+      }
+      if (button.dataset.authAction === 'signout') {
+        const { error } = await supabase.auth.signOut();
+        if (error) alert(`Gagal keluar: ${error.message}`);
+      }
+      if (button.dataset.authAction === 'admin') {
+        ensureAdminUi();
+        const panel = $('#fixweb-admin-panel');
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) await refreshAdmin();
+      }
+    });
+  });
+}
+
+async function initAuth() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) console.warn('Gagal membaca sesi login:', error.message);
+  state.session = data?.session || null;
+  await loadProfile();
+  supabase.auth.onAuthStateChange((_event, session) => {
+    state.session = session;
+    // Hindari operasi Supabase di dalam callback auth; jalankan setelah callback selesai.
+    setTimeout(async () => { await loadProfile(); }, 0);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const year = $('#current-year');
   if (year) year.textContent = String(new Date().getFullYear());
-  loadNews();
+  document.addEventListener('header:loaded', updateAccountUi);
+  await Promise.all([initAuth(), loadNews()]);
+  // Header dapat selesai dimuat sebelum atau sesudah auth.
+  updateAccountUi();
 });
