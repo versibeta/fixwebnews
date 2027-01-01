@@ -51,9 +51,58 @@ function renderEmpty(target, message) {
 }
 
 function renderNarration(value = '') {
-  return String(value).trim().split(/\n\s*\n/).filter(Boolean)
-    .map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
-    .join('');
+  const blocks = String(value).trim().split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
+  const sectionPattern = /^(WHAT|WHY|HOW|FIX)(?:\\s*[—:–-]\\s*(.*))?$/i;
+  const sections = [];
+  let current = null;
+  const loose = [];
+
+  for (const block of blocks) {
+    const lines = block.split(/\n/);
+    const heading = lines[0].trim().match(sectionPattern);
+    if (heading) {
+      if (current) sections.push(current);
+      current = {
+        key: heading[1].toUpperCase(),
+        title: heading[2] || ({
+          WHAT: 'Apa yang terjadi?',
+          WHY: 'Mengapa ini terjadi?',
+          HOW: 'Bagaimana dampaknya?',
+          FIX: 'Apa yang bisa diperbaiki?'
+        })[heading[1].toUpperCase()],
+        paragraphs: []
+      };
+      const remainder = lines.slice(1).join('\n').trim();
+      if (remainder) current.paragraphs.push(remainder);
+    } else if (current) {
+      current.paragraphs.push(block);
+    } else {
+      loose.push(block);
+    }
+  }
+  if (current) sections.push(current);
+
+  if (!sections.length) {
+    return blocks.map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`).join('');
+  }
+
+  const looseMarkup = loose.map((paragraph) =>
+    `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`
+  ).join('');
+
+  return looseMarkup + sections.map((section, index) => `
+    <section class="editorial-section editorial-section--${section.key.toLowerCase()}">
+      <div class="editorial-section-heading">
+        <span class="editorial-section-number">${String(index + 1).padStart(2, '0')}</span>
+        <div><span class="editorial-section-kicker">FIXWEBNEWS ANALYSIS</span>
+        <h2>${section.key}</h2>
+        <h3>${escapeHtml(section.title)}</h3></div>
+      </div>
+      <div class="editorial-section-content">
+        ${section.paragraphs.map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`).join('')}
+      </div>
+    </section>
+  `).join('');
 }
 
 function renderHeadline(item, isSharePage = false) {
