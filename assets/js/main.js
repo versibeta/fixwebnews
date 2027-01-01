@@ -339,7 +339,7 @@ function openNewsEditor(item = null) {
 
 async function loadProfile() {
   const user = state.session?.user;
-  if (!user) { state.profile = null; updateAccountUi(); return; }
+  if (!user) { state.profile = null; updateAccountUi(); if (state.news.length) await loadNews(); return; }
   const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) {
     console.warn('Profil Supabase tidak dapat dibaca:', error.message);
