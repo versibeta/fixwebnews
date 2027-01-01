@@ -246,7 +246,7 @@ function updateAccountUi() {
   }
   dropdown.querySelectorAll('[data-auth-action]').forEach((button) => {
     button.addEventListener('click', async () => {
-      dropdown.classList.remove('show');
+      dropdown.classList.remove('active');
       if (button.dataset.authAction === 'signin') {
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname }
