@@ -52,7 +52,7 @@ function renderEmpty(target, message) {
 
 function renderNarration(value = '') {
   const blocks = String(value).trim().split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
-  const sectionPattern = /^(WHAT|WHY|HOW|FIX)(?:\\s*[—:–-]\\s*(.*))?$/i;
+  const sectionPattern = /^(WHAT|WHY|HOW|FIX)(?:\s*[—:–-]\s*(.*))?$/i;
   const sections = [];
   let current = null;
   const loose = [];
