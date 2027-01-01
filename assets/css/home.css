@@ -2,21 +2,35 @@
 /* =========================================
    FIXWEB NEWS — HOMEPAGE
    Newspaper / Editorial Magazine
+   Theme: GitHub Dark Charcoal
+========================================= */
+
+/* =========================================
+   COLOR VARIABLES
 ========================================= */
 
 .news-home {
-  --news-bg: #111c2e;
-  --news-surface: #182438;
-  --news-border: #34445b;
-  --news-text: #f1f5f9;
-  --news-muted: #a8b6ca;
-  --news-accent: #60a5fa;
+  --news-bg: #0d1117;
+  --news-surface: #161b22;
+  --news-secondary: #21262d;
+  --news-hover: #30363d;
+
+  --news-border: #30363d;
+  --news-text: #e6edf3;
+  --news-muted: #8b949e;
+  --news-accent: #58a6ff;
+  --news-accent-hover: #79c0ff;
+
+  --news-success: #3fb950;
+  --news-warning: #d29922;
 
   max-width: 1400px;
   margin: 0 auto;
   padding: 16px 20px 32px;
 
+  background: var(--news-bg);
   color: var(--news-text);
+
   font-family: "Source Sans 3", Arial, sans-serif;
   box-sizing: border-box;
 }
@@ -44,6 +58,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
+
   color: var(--news-muted);
 }
 
@@ -63,14 +78,15 @@
   align-items: start;
 }
 
-/* LEFT SIDEBAR */
+/* LEFT COLUMN */
 
 .latest-posts {
   grid-column: 1;
   grid-row: 1;
+  min-width: 0;
 }
 
-/* CENTER CONTENT */
+/* CENTER COLUMN */
 
 .main-content {
   grid-column: 2;
@@ -78,7 +94,7 @@
   min-width: 0;
 }
 
-/* RIGHT SIDEBAR */
+/* RIGHT COLUMN */
 
 .trending-archive {
   grid-column: 3;
@@ -118,6 +134,7 @@
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
+
   color: var(--news-muted);
 }
 
@@ -137,11 +154,12 @@
 }
 
 /* =========================================
-   LATEST POSTS
+   LATEST POSTS — LEFT COLUMN
 ========================================= */
 
 .latest-item {
   padding: 12px 0;
+
   border-bottom: 1px solid var(--news-border);
 }
 
@@ -165,14 +183,19 @@
   color: var(--news-muted);
 }
 
+.latest-item:hover h3 {
+  color: var(--news-accent);
+}
+
 /* =========================================
-   HEADLINE ARTICLE
+   HEADLINE ARTICLE — CENTER COLUMN
 ========================================= */
 
 .headline-article {
   overflow: hidden;
 
   background: var(--news-surface);
+
   border: 1px solid var(--news-border);
   border-radius: 8px;
 }
@@ -183,7 +206,7 @@
   overflow: hidden;
 }
 
-/* Temporary graphic — no external image needed */
+/* Temporary graphic — no external image */
 
 .cover-art {
   display: flex;
@@ -199,16 +222,16 @@
   background:
     radial-gradient(
       circle at 75% 20%,
-      #315c91 0%,
-      transparent 48%
+      #3a414b 0%,
+      transparent 55%
     ),
     linear-gradient(
       135deg,
-      #1d304a,
-      #122238
+      #21262d,
+      #161b22
     );
 
-  color: #ffffff;
+  color: var(--news-text);
   text-align: center;
 }
 
@@ -217,22 +240,28 @@
   font-size: clamp(36px, 6vw, 90px);
   font-weight: 700;
   line-height: 1;
-  color: #93c5fd;
+
+  color: #b1bac4;
 }
 
 .cover-label {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
-  color: #bfdbfe;
+
+  color: var(--news-muted);
 }
 
 .cover-art strong {
   font-size: clamp(14px, 2vw, 26px);
   letter-spacing: 1px;
+
+  color: var(--news-text);
 }
 
-/* ARTICLE BODY */
+/* =========================================
+   HEADLINE ARTICLE BODY
+========================================= */
 
 .article-body {
   padding: 18px;
@@ -255,7 +284,7 @@
   font-size: 16px;
   line-height: 1.6;
 
-  color: #cbd5e1;
+  color: #b1bac4;
 }
 
 .article-meta {
@@ -291,7 +320,10 @@
 
 .article-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
   gap: 14px;
 }
 
@@ -299,9 +331,23 @@
   overflow: hidden;
 
   background: var(--news-surface);
+
   border: 1px solid var(--news-border);
   border-radius: 8px;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
+
+.small-article:hover {
+  background: var(--news-secondary);
+  border-color: #484f58;
+}
+
+/* =========================================
+   ARTICLE COVERS
+========================================= */
 
 .article-cover {
   display: flex;
@@ -314,28 +360,29 @@
   padding: 12px;
 
   text-align: center;
-  color: #ffffff;
+  color: var(--news-text);
 }
 
 .cover-supabase {
   background: linear-gradient(
     135deg,
-    #123b3b,
-    #216c60
+    #1b3028,
+    #263d33
   );
 }
 
 .cover-github {
   background: linear-gradient(
     135deg,
-    #26364c,
-    #465975
+    #21262d,
+    #30363d
   );
 }
 
 .article-cover span {
   font-size: 10px;
   letter-spacing: 2px;
+  color: #b1bac4;
 }
 
 .article-cover strong {
@@ -352,6 +399,7 @@
   font-family: "Libre Baskerville", Georgia, serif;
   font-size: 15px;
   line-height: 1.5;
+
   color: var(--news-text);
 }
 
@@ -360,11 +408,12 @@
 
   font-size: 13px;
   line-height: 1.5;
+
   color: var(--news-muted);
 }
 
 /* =========================================
-   TRENDING
+   TRENDING — RIGHT COLUMN
 ========================================= */
 
 .trend-item {
@@ -373,6 +422,7 @@
   gap: 10px;
 
   padding: 12px 0;
+
   border-bottom: 1px solid var(--news-border);
 }
 
@@ -414,6 +464,7 @@
   align-items: center;
 
   padding: 10px 0;
+
   border-bottom: 1px solid var(--news-border);
 
   font-size: 14px;
@@ -450,6 +501,11 @@
   color: var(--news-text);
 }
 
+.topic-list span:hover {
+  background: var(--news-secondary);
+  border-color: #484f58;
+}
+
 /* =========================================
    FOOTER
 ========================================= */
@@ -457,17 +513,17 @@
 .news-footer {
   padding: 22px 20px;
 
-  background: #182438;
-  border-top: 1px solid #34445b;
+  background: #161b22;
+  border-top: 1px solid #30363d;
 
   text-align: center;
-  color: #a8b6ca;
+  color: #8b949e;
 }
 
 .news-footer strong {
   font-family: "Libre Baskerville", Georgia, serif;
   font-size: 18px;
-  color: #f1f5f9;
+  color: #e6edf3;
 }
 
 .news-footer p {
@@ -480,8 +536,7 @@
 }
 
 /* =========================================
-   TABLET
-   Two columns
+   TABLET — TWO COLUMNS
 ========================================= */
 
 @media (max-width: 1050px) {
@@ -512,8 +567,7 @@
 }
 
 /* =========================================
-   MOBILE
-   Single column newspaper
+   MOBILE — SINGLE COLUMN
 ========================================= */
 
 @media (max-width: 768px) {
@@ -637,6 +691,21 @@
 
   .small-article h3 {
     font-size: 12px;
+  }
+
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .news-home *,
+  .news-home *::before,
+  .news-home *::after {
+    transition: none;
+    animation: none;
   }
 
 }
