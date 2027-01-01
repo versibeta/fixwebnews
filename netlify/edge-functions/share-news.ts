@@ -68,7 +68,7 @@ export default async (request) => {
     : "";
   const imageTag = imageUrl ? `<img class="cover" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}">` : "";
   const ogImage = imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}"><meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : "";
-  const whatsappText = `${title}\n\n${description}\n\n${canonical}`;
+  const whatsappText = `${title}\n\n${description}\n\n${item.narration || ""}\n\nBaca selengkapnya: ${canonical}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
 
   const html = `<!doctype html>
