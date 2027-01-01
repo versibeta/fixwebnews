@@ -84,3 +84,12 @@ Repository sumber tetap utuh untuk referensi dan rollback. Tidak ada penghapusan
 
 ## 7. Aturan verifikasi
 Status "disalin" tidak sama dengan "terintegrasi". Status "terintegrasi" tidak sama dengan "teruji". Jangan menyatakan fitur berfungsi sebelum diuji pada halaman FixWebNews di browser/perangkat nyata.
+
+
+## 6C. Berbagi berita dan Open Graph (implementasi awal)
+- Tombol WhatsApp dan salin tautan ditambahkan ke headline, daftar berita terbaru, dan artikel pilihan.
+- Tautan berbagi memakai URL kanonis `/share/{slug}`.
+- Halaman share dirender melalui Netlify Edge Function agar crawler WhatsApp menerima Open Graph di HTML awal, bukan menunggu JavaScript browser.
+- Edge Function membaca berita berstatus published dari tabel `public.news` memakai Supabase REST API dan publishable key yang memang bersifat publik; tidak menggunakan service_role.
+- Thumbnail dicari dari `poster_url`, lalu TikTok oEmbed untuk sumber TikTok. Jika sumber tidak menyediakan thumbnail dan poster_url kosong, OG image belum tersedia; isi berita dan OG title/description tetap disediakan.
+- Belum diverifikasi di deployment Netlify atau WhatsApp Android. Pengujian harus memastikan Edge Functions aktif dan RLS mengizinkan SELECT publik untuk berita published.
