@@ -345,6 +345,7 @@ export function openEditorModal({
       <label for="editorMediaUrl">Tautan Media (opsional)</label>
       <input id="editorMediaUrl" name="media_url" type="url" placeholder="https://..." value="${escapeHtmlFallback(currentUrl)}" />
     </div>
+    <div class="field-row"><label for="editorPosterUrl">URL gambar utama / poster (opsional)</label><input id="editorPosterUrl" type="url" placeholder="https://.../gambar.jpg" value="${escapeHtmlFallback(initialValues.poster_url || '')}" /></div>
     <div id="editorMediaPreview" class="media-preview-box">${buildMediaPreviewHtml(detectedInfo)}</div>
   `;
 
@@ -463,6 +464,7 @@ export function openEditorModal({
           source_type: mediaUrl ? info.source_type : 'none',
         };
 
+    values.poster_url = String(fieldsEl.querySelector('#editorPosterUrl')?.value || '').trim();
     if (typeof onSubmit === 'function') {
       await onSubmit(values);
     }
