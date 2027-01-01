@@ -266,6 +266,7 @@ export function openEditorModal({
   categories = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya'],
   initialValues = {},
   onSubmit,
+  uploadMedia,
 } = {}) {
   const modal = document.getElementById('editorModal');
   const backdrop = document.getElementById('editorBackdrop');
@@ -352,6 +353,12 @@ export function openEditorModal({
       <input id="editorMediaUrl" name="media_url" type="url" placeholder="https://..." value="${escapeHtmlFallback(currentUrl)}" />
     </div>
     <div class="field-row"><label for="editorPosterUrl">URL gambar utama / poster (opsional)</label><input id="editorPosterUrl" type="url" placeholder="https://.../gambar.jpg" value="${escapeHtmlFallback(initialValues.poster_url || '')}" /></div>
+    ${typeof uploadMedia === 'function' ? `<div class="field-row">
+      <label for="editorUpload">Upload gambar atau video dari perangkat</label>
+      <input id="editorUpload" type="file" accept="image/*,video/*" />
+      <small>File disimpan ke Supabase Storage. Tunggu sampai upload selesai.</small>
+      <div id="editorUploadStatus" role="status" aria-live="polite"></div>
+    </div>` : ''}
     <div id="editorMediaPreview" class="media-preview-box">${buildMediaPreviewHtml(detectedInfo)}</div>
   `;
 
@@ -385,6 +392,33 @@ export function openEditorModal({
   }
   const mediaInput = fieldsEl.querySelector('#editorMediaUrl');
   const previewBox = fieldsEl.querySelector('#editorMediaPreview');
+  const uploadInput = fieldsEl.querySelector('#editorUpload');
+  const uploadStatus = fieldsEl.querySelector('#editorUploadStatus');
+  let uploading = false;
+  uploadInput?.addEventListener('change', async () => {
+    const file = uploadInput.files?.[0];
+    if (!file) return;
+    uploading = true;
+    uploadInput.disabled = true;
+    const submit = form.querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
+    uploadStatus.textContent = 'Mengunggah file…';
+    try {
+      const result = await uploadMedia(file);
+      if (!result?.url) throw new Error('URL file tidak tersedia');
+      if (result.type === 'image') {
+        fieldsEl.querySelector('#editorPosterUrl').value = result.url;
+        mediaInput.value = '';
+      } else { mediaInput.value = result.url; }
+      mediaInput.dispatchEvent(new Event('input'));
+      uploadStatus.textContent = 'Upload berhasil. Simpan perubahan untuk menerbitkan.';
+    } catch (error) {
+      uploadStatus.textContent = 'Upload gagal: ' + (error.message || error);
+    } finally {
+      uploading = false; uploadInput.disabled = false; uploadInput.value = '';
+      if (submit) submit.disabled = false;
+    }
+  });
   let latestSourceType = currentUrl ? detectedInfo.source_type : 'none';
   let previewTimer = null;
   let previewRequestId = 0;
@@ -450,6 +484,7 @@ export function openEditorModal({
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+    if (uploading) return;
     const mediaUrl = String(mediaInput?.value || '').trim();
     const info = detectMediaSource(mediaUrl, latestSourceType);
 
