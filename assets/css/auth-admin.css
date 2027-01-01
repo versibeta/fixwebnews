@@ -1,5 +1,8 @@
 .user-menu { position: relative; }
 .user-dropdown { min-width: 220px; padding: 10px; }
+.user-dropdown.active { display:block; }
+.user-dropdown button { font: inherit; }
+.user-dropdown .auth-dropdown-note { margin:4px 10px 8px; }
 .user-dropdown button { display:block; width:100%; padding:10px 12px; border:0; border-radius:7px; background:transparent; color:inherit; text-align:left; cursor:pointer; }
 .user-dropdown button:hover { background:rgba(127,127,127,.14); }
 .auth-dropdown-meta { display:grid; gap:3px; padding:8px 10px 12px; }
