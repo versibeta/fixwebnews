@@ -123,8 +123,8 @@ export default async (request) => {
     ? `<p class="media-link"><a href="${escapeHtml(item.media_url)}" target="_blank" rel="noopener noreferrer">Buka video asli di ${escapeHtml(item.source_type || "sumber")}</a></p>`
     : "";
   const imageTag = imageUrl
-    ? `<a class="share-cover" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer" aria-label="Putar video sumber"><img class="cover" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}"><span class="play-badge" aria-hidden="true">▶</span></a>`
-    : `<a class="share-cover share-cover-placeholder" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer"><span class="placeholder-brand">FIXWEB NEWS</span><span class="play-badge" aria-hidden="true">▶</span></a>`;
+    ? `<a class="headline-cover share-cover" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer" aria-label="Putar video sumber"><img class="cover" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}"><span class="play-badge" aria-hidden="true">▶</span></a>`
+    : `<a class="headline-cover share-cover share-cover-placeholder" href="${escapeHtml(item.media_url || canonical)}" target="_blank" rel="noopener noreferrer"><span class="placeholder-brand">FIXWEB NEWS</span><span class="play-badge" aria-hidden="true">▶</span></a>`;
   const ogImage = imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}"><meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : "";
   const whatsappText = `${title}\n\n${description}\n\n${item.narration || ""}\n\nBaca selengkapnya: ${canonical}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
@@ -155,8 +155,27 @@ ${ogImage}
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#24292f;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:820px;margin:32px auto;padding:0 16px}.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#57606a}.card{margin-top:14px;background:#fff;border:1px solid #d0d7de;border-radius:12px;overflow:hidden}.share-cover{position:relative;display:block;width:100%;max-height:520px;overflow:hidden;background:#161b22}.cover{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;background:#161b22}.play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:30px;box-shadow:0 3px 18px rgba(0,0,0,.35)}.share-cover:hover .play-badge{background:#0969da}.share-cover-placeholder{min-height:230px;display:grid;place-items:center;background:linear-gradient(135deg,#182438,#303f55);color:#fff}.placeholder-brand{font-size:24px;font-weight:800;letter-spacing:3px}.video-wrap{display:none}.content{padding:24px}
-.category{font-size:12px;font-weight:700;letter-spacing:1px;color:#57606a;text-transform:uppercase}.content h1{font:700 clamp(25px,5vw,38px)/1.25 Georgia,serif;margin:8px 0 14px}.summary{font-size:18px;color:#57606a}.story p{margin:0 0 1em}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.actions a{display:inline-block;padding:10px 15px;border-radius:7px;background:#16803c;color:white;text-decoration:none;font-weight:700}.actions a.secondary{background:#24292f}.media-link a{color:#0969da}.meta{color:#6e7781;font-size:13px;border-top:1px solid #d8dee4;padding-top:14px;margin-top:18px}.share-news-page{max-width:1000px;min-height:65vh}.share-news-page .headline-article{max-width:900px;margin:0 auto}.share-news-page .article-body{padding:24px}.share-news-page .article-body h1{font-size:clamp(25px,4vw,38px)}.share-news-page .article-summary{font-size:18px;color:#57606a}.share-news-page .story{color:#24292f}.share-news-page .share-cover{border-radius:6px 6px 0 0}
+:root{color-scheme:light}
+.share-news-page{max-width:1400px;min-height:65vh}
+.share-news-page .headline-article{max-width:980px;margin:0 auto}
+.share-news-page .headline-cover{display:block;position:relative;width:100%;aspect-ratio:16/9;max-height:560px;overflow:hidden;background:#161b22}
+.share-news-page .cover{display:block;width:100%;height:100%;max-height:560px;object-fit:cover;background:#161b22}
+.share-news-page .play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:30px;box-shadow:0 3px 18px rgba(0,0,0,.35)}
+.share-news-page .share-cover:hover .play-badge{background:#0969da}
+.share-news-page .share-cover-placeholder{display:grid;place-items:center;min-height:260px;background:linear-gradient(135deg,#182438,#303f55);color:#fff}
+.share-news-page .placeholder-brand{font-size:24px;font-weight:800;letter-spacing:3px}
+.share-news-page .article-body{padding:clamp(18px,3vw,34px)}
+.share-news-page .article-body h1{font-family:"Libre Baskerville",Georgia,serif;font-size:clamp(26px,4vw,42px);line-height:1.25;margin:9px 0 14px}
+.share-news-page .article-summary{font-size:18px;line-height:1.65;color:var(--news-muted);margin:0 0 20px}
+.share-news-page .story{color:var(--news-text);font-size:17px;line-height:1.85;margin-top:18px}
+.share-news-page .story p{margin:0 0 1.15em}
+.share-news-page .article-meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--news-muted);font-size:13px;border-top:1px solid var(--news-border);padding-top:14px;margin-top:22px}
+.share-news-page .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.share-news-page .actions a{display:inline-flex;align-items:center;padding:10px 15px;border-radius:6px;background:#16803c;color:#fff;text-decoration:none;font-weight:700}
+.share-news-page .actions a.secondary{background:var(--news-secondary);color:var(--news-text);border:1px solid var(--news-border)}
+.share-news-page .media-link{margin-top:16px;font-size:14px}
+.share-news-page .media-link a{color:var(--news-accent)}
+@media(max-width:600px){.share-news-page{padding:10px 12px 24px}.share-news-page .headline-cover{aspect-ratio:9/16;max-height:520px}.share-news-page .cover{max-height:520px}.share-news-page .article-body{padding:16px}.share-news-page .story{font-size:16px;line-height:1.75}}
 </style>
 </head>
 <body>
@@ -168,11 +187,11 @@ ${ogImage}
 <article class="headline-article">
 ${imageTag}
 <div class="article-body">
-<div class="category">${escapeHtml(item.category || "Berita")}</div>
+<div class="post-category">${escapeHtml(item.category || "Berita")}</div>
 <h1>${escapeHtml(title)}</h1>
-<p class="summary">${escapeHtml(description)}</p>
+<p class="article-summary">${escapeHtml(description)}</p>
 <div class="story">${paragraphHtml(item.narration || description)}</div>
-<div class="meta">Redaksi: ${escapeHtml(item.author_name || "FixWebNews")} · ${escapeHtml(item.published_at || "")}</div>
+<div class="article-meta">Redaksi: ${escapeHtml(item.author_name || "FixWebNews")} · ${escapeHtml(item.published_at || "")}</div>
 <div class="actions"><a href="${escapeHtml(whatsappUrl)}">Bagikan ke WhatsApp</a><a class="secondary" href="/">Kunjungi FixWebNews</a></div>
 ${mediaLink}
 </div>
