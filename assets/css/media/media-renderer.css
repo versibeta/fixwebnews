@@ -158,3 +158,16 @@
 @media (prefers-reduced-motion: reduce) {
   .media-spinner { animation-duration: 1.8s; }
 }
+
+/* Transparent media surfaces, including loading state */
+.headline-cover,
+.headline-media-slot,
+.headline-media-slot.media-frame-tiktok,
+.headline-media-slot.media-frame-landscape,
+.headline-media-slot iframe,
+.headline-media-slot video,
+.media-loading {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
