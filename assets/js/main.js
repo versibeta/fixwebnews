@@ -53,8 +53,32 @@ function renderEmpty(target, message) {
 
 function renderNarration(value = '') {
   return String(value).trim().split(/\n\s*\n/).filter(Boolean)
-    .map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
-    .join('');
+    .map((paragraph) => {
+      const safe = escapeHtml(paragraph).replace(/\b(WHAT|WHY|HOW|FIX)\b/g, '<strong class="editorial-key">$1</strong>').replace(/\n/g, '<br>');
+      return `<p class="article-narration-paragraph">${safe}</p>`;
+    }).join('');
+}
+
+function renderEditorial(item) {
+  const blocks = item.editorial_blocks;
+  if (!Array.isArray(blocks) || !blocks.length) return renderNarration(item.narration || item.summary || '');
+  return blocks.map((b) => {
+    if (!b || typeof b !== 'object') return '';
+    const text = escapeHtml(b.text || '');
+    const url = String(b.url || '');
+    const safeUrl = /^https:\/\//i.test(url) ? escapeHtml(url) : '';
+    if (b.type === 'image' && safeUrl) {
+      const layout = ['left','right','wide','logo'].includes(b.layout) ? b.layout : 'wide';
+      return `<figure class="editorial-figure editorial-${layout}"><img src="${safeUrl}" alt="${text}" loading="lazy" referrerpolicy="no-referrer">${b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : ''}</figure>`;
+    }
+    if (b.type === 'quote') return `<blockquote class="editorial-quote"><p>${text}</p>${b.credit ? `<cite>— ${escapeHtml(b.credit)}</cite>` : ''}</blockquote>`;
+    if (b.type === 'heading') return `<h2 class="editorial-heading">${text}</h2>`;
+    if (b.type === 'subheading') return `<p class="editorial-subheading">${text}</p>`;
+    if (b.type === 'highlight') return `<p class="editorial-highlight">${text}</p>`;
+    if (b.type === 'body') return renderNarration(item.narration || item.summary || '');
+    if (b.type === 'paragraph') return renderNarration(b.text || '');
+    return '';
+  }).join('');
 }
 
 function renderAuthorCredit(item) {
@@ -99,7 +123,7 @@ function renderHeadline(item, isSharePage = false) {
     const narration = String(item.narration || '').trim();
     const summary = item.summary || textExcerpt(narration, 220);
     const articleText = isSharePage
-      ? `<div class="article-full-narration">${renderNarration(narration || summary)}</div>`
+      ? `<div class="article-full-narration">${renderEditorial(item)}</div>`
       : `<p class="article-summary">${escapeHtml(summary)}</p>
          <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
     body.innerHTML = `
