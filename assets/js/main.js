@@ -84,6 +84,7 @@ function renderHeadline(item, isSharePage = false) {
   const cover = $('.headline-cover', article);
   const body = $('.article-body', article);
   if (cover) {
+    cover.hidden = false;
     cover.innerHTML = '<div class="headline-media-slot"></div>';
     const slot = $('.headline-media-slot', cover);
     if (item.media_url && item.source_type && item.source_type !== 'none') {
@@ -91,7 +92,7 @@ function renderHeadline(item, isSharePage = false) {
     } else if (item.poster_url) {
       slot.innerHTML = `<img src="${escapeHtml(item.poster_url)}" alt="" loading="lazy">`;
     } else {
-      slot.innerHTML = '<div class="cover-art"><span class="cover-symbol">&lt;/&gt;</span><span class="cover-label">FIXWEB NEWS</span><strong>BEYOND NEWS</strong></div>';
+      cover.hidden = true;
     }
   }
   if (body) {
@@ -103,7 +104,7 @@ function renderHeadline(item, isSharePage = false) {
          <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
     body.innerHTML = `
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
-      <h1>${escapeHtml(item.title || 'Tanpa judul')}</h1>
+      <h1>${isSharePage ? escapeHtml(item.title || 'Tanpa judul') : `<a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a>`}</h1>
       ${articleText}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       <div class="article-framework">What · Why · How · Fix</div>
@@ -120,7 +121,7 @@ function renderLatest(items) {
   list.innerHTML = items.slice(0, 6).map((item) => `
     <article class="latest-item">
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
-      <h3>${escapeHtml(item.title || 'Tanpa judul')}</h3>
+      <h3><a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a></h3>
       <time>${escapeHtml(formatDate(item.published_at || item.created_at))}</time>
       ${shareMarkup(item, true)}
     </article>
@@ -134,10 +135,10 @@ function renderSecondary(items) {
   if (!selected.length) return renderEmpty(grid, 'Belum ada artikel pilihan lainnya.');
   grid.innerHTML = selected.map((item) => `
     <article class="small-article">
-      <div class="article-cover"><span>${escapeHtml(item.category || 'BERITA')}</span><strong>${escapeHtml(item.source_type && item.source_type !== 'none' ? item.source_type.toUpperCase() : 'FIXWEB NEWS')}</strong></div>
+      <a class="article-cover news-cover-link" href="/share/${encodeURIComponent(item.slug || item.id)}" aria-label="Baca ${escapeHtml(item.title || 'berita')}">${item.poster_url ? `<img src="${escapeHtml(item.poster_url)}" alt="" loading="lazy">` : `<span>${escapeHtml(item.category || 'BERITA')}</span><strong>${escapeHtml(item.source_type && item.source_type !== 'none' ? item.source_type.toUpperCase() : 'FIXWEB NEWS')}</strong>`}</a>
       <div class="small-article-body">
         <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
-        <h3>${escapeHtml(item.title || 'Tanpa judul')}</h3>
+        <h3><a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a></h3>
         <p>${escapeHtml(textExcerpt(item.summary || item.narration, 130))}</p>
         ${shareMarkup(item, true)}
       </div>
