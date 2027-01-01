@@ -34,7 +34,7 @@ Modul sumber berada di `versibeta/fixweb/video/` dan workflow `.github/workflows
 - Generate cover video dengan FFmpeg.
 - Generate halaman share HTML.
 - Metadata Open Graph untuk thumbnail, judul, dan deskripsi saat tautan dibagikan.
-Belum disalin ke FixWebNews. Lakukan audit seluruh dependensi dan sesuaikan domain/path sebelum integrasi.
+Integrasi awal sudah ditambahkan ke FixWebNews melalui `netlify/edge-functions/share-news.ts` dan `netlify.toml`. Halaman `/share/{slug}` mengambil berita published dari Supabase, menyajikan metadata Open Graph di HTML awal, dan menampilkan narasi lengkap. Thumbnail memakai `poster_url`, dengan fallback TikTok oEmbed untuk sumber TikTok. Tombol WhatsApp dan salin tautan tersedia pada headline, daftar terbaru, dan artikel pilihan. Deployment dan preview WhatsApp masih harus diuji.
 
 ### Data Layer
 Akses terpusat ke Supabase untuk artikel, kategori, profil, dan metadata media. Skema aktual dan RLS harus diperiksa sebelum implementasi.
