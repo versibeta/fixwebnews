@@ -77,7 +77,7 @@ Repository sumber tetap utuh untuk referensi dan rollback. Tidak ada penghapusan
 - Pengguna perlu memastikan URL `https://news.fixweb.id/` sudah tercantum pada Supabase Auth > URL Configuration > Redirect URLs, dan Google provider aktif. Pengaturan dashboard ini belum dapat diverifikasi dari repository.
 
 ## 6B. Penyempurnaan frame media
-- Renderer headline menambahkan kelas frame khusus untuk TikTok portrait (rasio 9:16), dengan lebar maksimum dan tinggi responsif; video landscape tetap 16:9.
+- Renderer headline menambahkan kelas frame khusus untuk TikTok portrait (rasio 9:16), dengan lebar maksimum 420px, tinggi minimum 360px (420px pada mobile), mengikuti aturan frame 9:16 di repo media; video landscape tetap 16:9.
 - Frame TikTok kini mengubah ukuran kontainer headline agar tidak dipaksa menjadi kotak landscape 16:9.
 - Loading media menampilkan spinner animasi dan teks “Memuat video”; frame menggunakan radius, border halus, dan latar gelap.
 - Perubahan ini sudah dikomit ke repository, tetapi belum diuji langsung di browser Android/desktop. Rasio akhir masih dapat dipengaruhi oleh player embed TikTok dan viewport perangkat.
