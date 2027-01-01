@@ -1,3 +1,22 @@
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {readCategories,categoryTree,categoryLink} from './categories.js';
+const categoryClient=createClient('https://ftptfbgedkmxalaarfak.supabase.co','sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg');
+async function loadCategoryMenu(){
+ const target=document.getElementById('category-menu'); if(!target)return;
+ try{
+ const rows=await readCategories(categoryClient);
+ target.replaceChildren();
+ for(const root of categoryTree(rows)){
+  const children=root.children.filter(x=>x.show_in_navigation);
+  if(!root.show_in_navigation&&!children.length)continue;
+  const group=document.createElement('div');group.className='category-nav-group';
+  const add=(row,cls)=>{const a=document.createElement('a');a.className=cls;a.href=categoryLink(row);a.textContent=row.title;group.append(a)};
+  if(root.show_in_navigation)add(root,'category-nav-title');
+  for(const child of children)add(child,'category-nav-child');
+  target.append(group);
+ }
+ }catch(e){console.warn('Kategori belum tersedia:',e.message);target.textContent='Kategori belum tersedia.'}
+}
 
 /* =========================================
    FIXWEB NEWS
@@ -8,6 +27,7 @@ document.addEventListener("header:loaded", initNavigation);
 
 
 function initNavigation() {
+  loadCategoryMenu();
 
   const toggle =
     document.getElementById("menu-toggle");
@@ -125,6 +145,9 @@ function initNavigation() {
 
 
   // NAVIGATION LINKS
+  navigation.addEventListener("click", event => {
+    if (event.target.closest("a")) closeNavigation();
+  });
   navigation.querySelectorAll("a").forEach(link => {
 
     link.addEventListener("click", closeNavigation);
