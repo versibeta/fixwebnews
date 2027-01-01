@@ -27,6 +27,22 @@ const textExcerpt = (value = '', max = 180) => {
   const text = String(value).trim();
   return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
 };
+
+function shareMarkup(item, compact = false) {
+  const slug = item.slug || item.id;
+  const shareUrl = `${window.location.origin}/share/${encodeURIComponent(slug)}`;
+  const shareText = `${item.title || 'Berita FixWebNews'} — ${textExcerpt(item.summary || item.narration || '', 160)}\n${shareUrl}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  return `<div class="news-share-actions${compact ? ' is-compact' : ''}">
+    <a class="news-share-whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Bagikan berita ke WhatsApp">
+      <span aria-hidden="true">↗</span><span>WhatsApp</span>
+    </a>
+    <button class="news-share-copy" type="button" data-copy-share="${escapeHtml(shareUrl)}" aria-label="Salin tautan berita">
+      <span aria-hidden="true">⧉</span><span>Salin tautan</span>
+    </button>
+  </div>`;
+}
+
 const isStaff = () => Boolean(state.profile && !state.profile.is_banned &&
   ['admin', 'super_user'].includes(state.profile.role));
 
@@ -58,6 +74,7 @@ function renderHeadline(item) {
       <p class="article-summary">${escapeHtml(summary)}</p>
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       <div class="article-framework">What · Why · How · Fix</div>
+      ${shareMarkup(item)}
     `;
   }
 }
@@ -71,6 +88,7 @@ function renderLatest(items) {
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h3>${escapeHtml(item.title || 'Tanpa judul')}</h3>
       <time>${escapeHtml(formatDate(item.published_at || item.created_at))}</time>
+      ${shareMarkup(item, true)}
     </article>
   `).join('');
 }
@@ -87,6 +105,7 @@ function renderSecondary(items) {
         <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
         <h3>${escapeHtml(item.title || 'Tanpa judul')}</h3>
         <p>${escapeHtml(textExcerpt(item.summary || item.narration, 130))}</p>
+        ${shareMarkup(item, true)}
       </div>
     </article>
   `).join('');
@@ -278,6 +297,23 @@ async function initAuth() {
     setTimeout(async () => { await loadProfile(); }, 0);
   });
 }
+
+document.addEventListener('click', async (event) => {
+  const copyButton = event.target.closest('[data-copy-share]');
+  if (!copyButton) return;
+  const url = copyButton.dataset.copyShare;
+  try {
+    await navigator.clipboard.writeText(url);
+    const label = copyButton.querySelector('span:last-child');
+    if (label) {
+      const previous = label.textContent;
+      label.textContent = 'Tersalin';
+      window.setTimeout(() => { label.textContent = previous; }, 1800);
+    }
+  } catch {
+    window.prompt('Salin tautan berita ini:', url);
+  }
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
   const year = $('#current-year');
