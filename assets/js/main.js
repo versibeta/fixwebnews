@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { renderMediaIntoSlot } from './media/media-renderer.js';
 import { openEditorModal, closeEditorModal, detectMediaSource } from './media/media-editor.js';
 
+import { renderMarkdown, editorialToMarkdown } from './editorial-markdown.js';
 const SUPABASE_URL = 'https://ftptfbgedkmxalaarfak.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -52,11 +53,7 @@ function renderEmpty(target, message) {
 }
 
 function renderNarration(value = '') {
-  return String(value).trim().split(/\n\s*\n/).filter(Boolean)
-    .map((paragraph) => {
-      const safe = escapeHtml(paragraph).replace(/\b(WHAT|WHY|HOW|FIX)\b/g, '<strong class="editorial-key">$1</strong>').replace(/\n/g, '<br>');
-      return `<p class="article-narration-paragraph">${safe}</p>`;
-    }).join('');
+  return renderMarkdown(value);
 }
 
 function renderEditorial(item) {
@@ -116,7 +113,15 @@ function renderHeadline(item, isSharePage = false) {
     } else if (item.poster_url) {
       slot.innerHTML = `<img src="${escapeHtml(item.poster_url)}" alt="" loading="lazy">`;
     } else {
-      cover.hidden = true;
+      cover.hidden = !isStaff();
+    }
+    if (isStaff()) {
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'news-media-edit';
+      edit.textContent = item.media_url || item.poster_url ? '✎ Edit media' : '+ Tambah gambar / video';
+      edit.setAttribute('aria-label', 'Edit media berita');
+      edit.addEventListener('click', () => openMediaEditor(item));
+      cover.append(edit);
     }
   }
   if (body) {
@@ -133,8 +138,10 @@ function renderHeadline(item, isSharePage = false) {
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       <div class="article-framework">What · Why · How · Fix</div>
       ${isSharePage ? renderAuthorCredit(item) : ''}
+      ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
     `;
+    $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
   }
 }
 
@@ -269,12 +276,30 @@ async function refreshAdmin() {
     </article>`).join('') : '<p>Belum ada berita.</p>';
 }
 
+async function openMediaEditor(item) {
+  if (!isStaff()) return;
+  openEditorModal({
+    mode: 'edit-media', initialValues: item,
+    onSubmit: async (values) => {
+      const mediaUrl = String(values.media_url || '').trim();
+      const poster = String(values.poster_url || '').trim();
+      const detected = mediaUrl ? detectMediaSource(mediaUrl, values.source_type) : { source_type: 'none' };
+      const { data, error } = await supabase.from('news').update({
+        media_url: mediaUrl || null, source_type: mediaUrl ? detected.source_type : 'none',
+        poster_url: poster || null, updated_at: new Date().toISOString(), updated_by: state.session?.user?.id || null
+      }).eq('id', item.id).select('id');
+      if (error || !data?.length) return alert('Gagal menyimpan media: ' + (error?.message || 'Periksa izin Supabase.'));
+      closeEditorModal(); await loadNews();
+    }
+  });
+}
+
 function openNewsEditor(item = null) {
   if (!isStaff()) return;
   openEditorModal({
     mode: item ? 'edit' : 'create',
     categories: CATEGORIES,
-    initialValues: item ? { ...item, body: item.narration || '' } : {
+    initialValues: item ? { ...item, body: editorialToMarkdown(item) } : {
       title: '', category: 'Umum', body: '', narration: '', media_url: '',
       source_type: 'none', status: 'draft', author_name: state.profile?.full_name || 'Redaksi',
       is_pinned: false
@@ -287,6 +312,9 @@ function openNewsEditor(item = null) {
         title: String(values.title || '').trim(),
         category: values.category || 'Umum',
         narration: String(values.body || '').trim(),
+        poster_url: String(values.poster_url || '').trim() || null,
+        ...(item && String(values.body || '').trim() !== editorialToMarkdown(item).trim()
+          ? { editorial_blocks: [{ type: 'body' }] } : {}),
         media_url: mediaUrl || null,
         source_type: mediaUrl ? (detected.source_type || 'mp4') : 'none',
         is_pinned: Boolean(values.is_pinned),
@@ -300,8 +328,8 @@ function openNewsEditor(item = null) {
       const request = item
         ? supabase.from('news').update(payload).eq('id', item.id)
         : supabase.from('news').insert(payload);
-      const { error } = await request;
-      if (error) return alert(`Gagal menyimpan berita: ${error.message}`);
+      const { data, error } = await request.select('id');
+      if (error || !data?.length) return alert(`Gagal menyimpan berita: ${error?.message || 'Periksa izin Supabase.'}`);
       closeEditorModal();
       await refreshAdmin();
       await loadNews();
@@ -320,6 +348,8 @@ async function loadProfile() {
     state.profile = data || null;
   }
   updateAccountUi();
+  // Render again after role is known, including on the shared article page.
+  if (state.news.length) await loadNews();
 }
 
 function updateAccountUi() {
