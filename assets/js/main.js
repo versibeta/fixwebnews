@@ -131,7 +131,7 @@ async function loadNews() {
 
     // Homepage tetap memakai susunan berita semula. Hanya URL /share/{slug}
     // yang mengganti headline dengan berita yang sedang dibagikan.
-    const shareMatch = window.location.pathname.match(/^\\/share\\/([^/]+)\\/?$/);
+    const shareMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
     if (shareMatch) {
       const requestedSlug = decodeURIComponent(shareMatch[1]);
       const { data: sharedItem, error: shareError } = await supabase.from('news')
