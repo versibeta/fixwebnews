@@ -44,10 +44,10 @@ Commit integrasi:
 
 ## 4. Belum terintegrasi / belum diverifikasi
 - Media Editor belum dihubungkan ke alur admin/CRUD FixWebNews.
-- Renderer belum dipanggil dari komponen artikel/beranda.
+- Renderer sudah dipanggil dari headline beranda melalui `assets/js/main.js`.
 - Fungsi video publishing dari `versibeta/fixweb/video/` (workflow FFmpeg, generate cover, Open Graph share page, dan manifest) belum disalin.
-- Belum dilakukan pengujian browser langsung atas tema baru, hamburger, dropdown akun, drawer navigasi, dan media renderer.\n- Referensi script `/assets/js/main.js` di `index.html` menghasilkan 404 saat diperiksa melalui GitHub; perlu audit apakah file memang belum ada atau rujukannya keliru sebelum deployment dianggap sehat.
-- Belum ada bukti integrasi Supabase/CRUD artikel yang selesai.
+- Belum dilakukan pengujian browser langsung atas tema baru, hamburger, dropdown akun, drawer navigasi, dan media renderer.\n- `assets/js/main.js` sudah dibuat dan dirujuk oleh `index.html`; domain live belum dapat diverifikasi dari sesi ini karena akses DNS/jaringan ke `news.fixweb.id` gagal.
+- Homepage sudah memiliki integrasi baca publik Supabase melalui `assets/js/main.js` dengan konfigurasi yang sama seperti repository `media`; CRUD/admin belum diintegrasikan.
 
 ## 5. Sumber modul dan strategi konsolidasi
 | Repository sumber | Materi | Status |
