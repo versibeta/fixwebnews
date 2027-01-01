@@ -1,0 +1,34 @@
+.media-link-fallback,
+.media-loading {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #d1d5db;
+  background: #111318;
+  border-radius: 12px;
+}
+
+.media-link-fallback a {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+.media-thumbnail-link,
+.media-thumbnail-link img {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .media-link-fallback,
+  .media-loading {
+    min-height: 156px;
+  }
+}
