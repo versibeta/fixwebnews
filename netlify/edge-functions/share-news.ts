@@ -36,7 +36,7 @@ async function resolveThumbnail(item) {
 
 export default async (request) => {
   const requestUrl = new URL(request.url);
-  const slug = decodeURIComponent(requestUrl.pathname.replace(/^\\/share\\//, "").replace(/\\/$/, ""));
+  const slug = decodeURIComponent(requestUrl.pathname.replace(/^\/share\//, "").replace(/\/$/, ""));
   if (!slug || slug.includes("/")) return new Response("Not found", { status: 404 });
 
   const query = new URLSearchParams({
@@ -85,8 +85,8 @@ export default async (request) => {
     ? `https://images.weserv.nl/?url=${encodeURIComponent(thumbnail)}&output=jpg&w=1200&h=630&fit=cover`
     : "";
 
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeHtml(title)} | FixWebNews</title>`);
-  html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i,
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)} | FixWebNews</title>`);
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i,
     `<meta name="description" content="${escapeHtml(description)}">`);
   const meta = [
     `<link rel="canonical" href="${escapeHtml(canonical)}">`,
@@ -100,8 +100,8 @@ export default async (request) => {
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
     ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ""
-  ].filter(Boolean).join("\\n");
-  html = html.replace("</head>", `${meta}\\n</head>`);
+  ].filter(Boolean).join("\n");
+  html = html.replace("</head>", `${meta}\n</head>`);
 
   return new Response(html, {
     status: 200,
