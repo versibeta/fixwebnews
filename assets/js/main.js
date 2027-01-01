@@ -51,8 +51,8 @@ function renderEmpty(target, message) {
 }
 
 function renderNarration(value = '') {
-  return String(value).trim().split(/\\n\\s*\\n/).filter(Boolean)
-    .map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\\n/g, '<br>')}</p>`)
+  return String(value).trim().split(/\n\s*\n/).filter(Boolean)
+    .map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
     .join('');
 }
 
