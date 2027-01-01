@@ -67,5 +67,20 @@ Repository sumber tetap utuh untuk referensi dan rollback. Tidak ada penghapusan
 6. Uji URL TikTok, YouTube, Instagram, Facebook, MP4/WebM, foto, dan artikel tanpa media.
 7. Perbarui dokumen ini setiap ada perubahan dan hasil pengujian.
 
+
+## 6A. Integrasi autentikasi dan panel redaksi (1 Januari 2027)
+- Homepage memakai proyek Supabase yang sama dengan repo `media`; tidak membuat proyek/database baru.
+- `assets/js/main.js` kini membaca sesi Supabase Auth, memuat profil berdasarkan `profiles.id = auth.user.id`, dan hanya menampilkan akses redaksi jika `role` bernilai `admin` atau `super_user` serta `is_banned = false`.
+- Login menggunakan Google OAuth seperti aplikasi `media`, dengan redirect ke origin halaman aktif.
+- Panel redaksi mendukung daftar berita, tambah, edit, hapus, dan refresh. Field isi berita dipetakan ke `news.narration` (bukan `body`).
+- Pemeriksaan role di browser hanya untuk pengalaman antarmuka; keamanan operasi tetap wajib ditegakkan oleh RLS Supabase. Belum dilakukan perubahan policy/database.
+- Pengguna perlu memastikan URL `https://news.fixweb.id/` sudah tercantum pada Supabase Auth > URL Configuration > Redirect URLs, dan Google provider aktif. Pengaturan dashboard ini belum dapat diverifikasi dari repository.
+
+## 6B. Penyempurnaan frame media
+- Renderer headline menambahkan kelas frame khusus untuk TikTok portrait (rasio 9:16), dengan lebar maksimum dan tinggi responsif; video landscape tetap 16:9.
+- Frame TikTok kini mengubah ukuran kontainer headline agar tidak dipaksa menjadi kotak landscape 16:9.
+- Loading media menampilkan spinner animasi dan teks “Memuat video”; frame menggunakan radius, border halus, dan latar gelap.
+- Perubahan ini sudah dikomit ke repository, tetapi belum diuji langsung di browser Android/desktop. Rasio akhir masih dapat dipengaruhi oleh player embed TikTok dan viewport perangkat.
+
 ## 7. Aturan verifikasi
 Status "disalin" tidak sama dengan "terintegrasi". Status "terintegrasi" tidak sama dengan "teruji". Jangan menyatakan fitur berfungsi sebelum diuji pada halaman FixWebNews di browser/perangkat nyata.
