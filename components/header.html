@@ -1,135 +1,45 @@
-
-<!-- =========================================
-     FIXWEB NEWS — HEADER
-========================================= -->
-
+<!-- FIXWEB NEWS — CLEAN HEADER -->
 <header id="site-header" class="site-header">
-
   <div class="header-container">
-
     <div class="header-top">
+      <button id="menu-toggle" class="menu-toggle" type="button"
+        aria-label="Open navigation" aria-expanded="false"
+        aria-controls="primary-navigation">
+        <span></span><span></span><span></span>
+      </button>
 
-      <!-- BRAND -->
       <div class="header-brand">
-
-        <!-- LOGO -->
-        <a
-          href="/"
-          class="brand-link"
-          aria-label="FixWeb News Home"
-        >
-          <svg
-  class="brand-logo"
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 100 100"
-  aria-label="FW Logo"
-  role="img"
->
-  <circle cx="50" cy="50" r="47"
-          fill="#0878e8"
-          stroke="#bfdbfe"
-          stroke-width="3"/>
-
-  <circle cx="50" cy="50" r="36"
-          fill="#063b85"/>
-
-  <text
-    x="50"
-    y="63"
-    text-anchor="middle"
-    font-family="Arial, sans-serif"
-    font-size="37"
-    font-weight="bold"
-    fill="#ffffff"
-  >FW</text>
-</svg>
+        <a href="/" class="brand-link" aria-label="FixWebNews Home">
+          <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="FW">
+            <circle cx="50" cy="50" r="47" fill="#24292f" stroke="#d0d7de" stroke-width="3"/>
+            <text x="50" y="63" text-anchor="middle" font-family="Arial,sans-serif" font-size="37" font-weight="700" fill="#ffffff">FW</text>
+          </svg>
         </a>
-
-        <!-- TITLE AND SUBTITLE -->
         <div class="brand-text">
-
-          <a href="/" class="brand-title-link">
-            <span class="brand-title">
-              FIXWEB NEWS
-            </span>
-          </a>
-
-          <p class="brand-subtitle">
-            INDEPENDENT DIGITAL MEDIA & INNOVATION
-          </p>
-
+          <a href="/" class="brand-title-link"><span class="brand-title">FIXWEB NEWS</span></a>
+          <p class="brand-subtitle">INDEPENDENT DIGITAL MEDIA</p>
         </div>
-
       </div>
 
-      <!-- HEADER ACTIONS -->
       <div class="header-actions">
-
-        <!-- USER MENU -->
         <div id="auth-area" class="user-menu">
-
-          <button
-            id="login-link"
-            class="user-toggle"
-            type="button"
-            aria-label="User account"
-            aria-expanded="false"
-            aria-controls="user-dropdown"
-          >
-
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
+          <button id="login-link" class="user-toggle" type="button"
+            aria-label="User account" aria-expanded="false"
+            aria-controls="user-dropdown">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
               <circle cx="12" cy="8" r="4"></circle>
               <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
             </svg>
-
           </button>
-
-          <div
-            id="user-dropdown"
-            class="user-dropdown"
-            aria-hidden="true"
-          >
-
-            <a href="/pages/auth/login/">
-              Sign In
-            </a>
-
-            <a href="/pages/auth/register/">
-              Register
-            </a>
-
+          <div id="user-dropdown" class="user-dropdown" aria-hidden="true">
+            <a href="/pages/auth/login/">Sign In</a>
+            <a href="/pages/auth/register/">Register</a>
           </div>
-
         </div>
-
-        <!-- NAVIGATION TOGGLE -->
-        <button
-          id="menu-toggle"
-          class="menu-toggle"
-          type="button"
-          aria-label="Open navigation"
-          aria-expanded="false"
-          aria-controls="primary-navigation"
-        >
-          <span></span>
-          <span></span>
-        </button>
-
       </div>
-
     </div>
-
   </div>
-
 </header>
