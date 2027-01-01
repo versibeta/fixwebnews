@@ -26,7 +26,14 @@ export async function renderMediaIntoSlot(options = {}) {
   slot.innerHTML = '<div class="media-loading" role="status" aria-live="polite"><span class="media-spinner" aria-hidden="true"></span><span>Memuat video</span></div>';
   slot.classList.add('media-frame');
   slot.classList.remove('media-frame-tiktok', 'media-frame-landscape');
-  slot.closest('.headline-cover')?.classList.remove('is-tiktok');
+  const headlineCover = slot.closest('.headline-cover');
+  headlineCover?.classList.remove('is-tiktok');
+  // Set portrait geometry before resolving short TikTok URLs, so the loader
+  // already occupies the same 9:16 frame as the original media application.
+  if (preferredType === 'tiktok') {
+    slot.classList.add('media-frame-tiktok');
+    headlineCover?.classList.add('is-tiktok');
+  }
 
   let info;
   try {
