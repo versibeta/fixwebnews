@@ -29,7 +29,10 @@
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/header.css">
   <link rel="stylesheet" href="/assets/css/navigation.css">
-  <link rel="stylesheet" href="/assets/css/home.css">\n  <link rel="stylesheet" href="/assets/css/media/media-renderer.css">\n  <link rel="stylesheet" href="/assets/css/refined-ui.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
+  <link rel="stylesheet" href="/assets/css/media/media-renderer.css">
+  <link rel="stylesheet" href="/assets/css/refined-ui.css">
+  <link rel="stylesheet" href="/assets/css/auth-admin.css">
 
 </head>
 
@@ -341,6 +344,22 @@
     </section>
 
   </main>
+
+  <!-- Shared media/news editor modal -->
+  <div id="editorBackdrop" class="drawer-backdrop hidden"></div>
+  <section id="editorModal" class="editor-modal hidden" aria-modal="true" role="dialog" aria-labelledby="editorModalTitle">
+    <div class="profile-head">
+      <h2 id="editorModalTitle">Editor Berita</h2>
+      <button type="button" id="btnCloseEditorModal" aria-label="Tutup editor">×</button>
+    </div>
+    <form id="editorModalForm">
+      <div id="editorModalFields"></div>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelEditorModal">Batal</button>
+        <button type="submit" id="btnSubmitEditorModal">Simpan</button>
+      </div>
+    </form>
+  </section>
 
   <!-- FOOTER -->
   <footer class="news-footer">
