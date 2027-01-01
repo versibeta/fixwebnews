@@ -829,3 +829,10 @@
 .article-author-email-pending {
   opacity: .75;
 }
+
+/* Article navigation and optional covers */
+.headline-cover[hidden] { display: none !important; }
+.news-title-link { color: inherit; text-decoration: none; }
+.news-title-link:hover, .news-title-link:focus-visible { text-decoration: underline; }
+.news-cover-link { display: block; }
+.news-cover-link img { width: 100%; height: 100%; object-fit: cover; }
