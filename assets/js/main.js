@@ -50,7 +50,13 @@ function renderEmpty(target, message) {
   if (target) target.innerHTML = `<p class="article-summary">${escapeHtml(message)}</p>`;
 }
 
-function renderHeadline(item) {
+function renderNarration(value = '') {
+  return String(value).trim().split(/\\n\\s*\\n/).filter(Boolean)
+    .map((paragraph) => `<p class="article-narration-paragraph">${escapeHtml(paragraph).replace(/\\n/g, '<br>')}</p>`)
+    .join('');
+}
+
+function renderHeadline(item, isSharePage = false) {
   const article = $('.headline-article');
   if (!article) return;
   const cover = $('.headline-cover', article);
@@ -67,11 +73,17 @@ function renderHeadline(item) {
     }
   }
   if (body) {
-    const summary = item.summary || textExcerpt(item.narration, 220);
+    const narration = String(item.narration || '').trim();
+    const summary = item.summary || textExcerpt(narration, 220);
+    const articleText = isSharePage
+      ? `<div class="article-full-narration">${renderNarration(narration || summary)}</div>`
+      : `<p class="article-summary">${escapeHtml(summary)}</p>
+         <div class="article-full-narration" data-full-narration hidden>${renderNarration(narration)}</div>
+         ${narration ? '<button class="article-read-more" type="button" data-expand-narration aria-expanded="false">Baca berita selengkapnya</button>' : ''}`;
     body.innerHTML = `
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h1>${escapeHtml(item.title || 'Tanpa judul')}</h1>
-      <p class="article-summary">${escapeHtml(summary)}</p>
+      ${articleText}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       <div class="article-framework">What · Why · How · Fix</div>
       ${shareMarkup(item)}
@@ -142,7 +154,7 @@ async function loadNews() {
         return;
       }
       document.title = `${sharedItem.title || 'FixWeb News'} | FixWebNews`;
-      renderHeadline(sharedItem);
+      renderHeadline(sharedItem, true);
       const otherNews = state.news.filter((item) => item.id !== sharedItem.id);
       renderLatest(otherNews);
       renderSecondary(otherNews);
@@ -319,6 +331,16 @@ async function initAuth() {
 }
 
 document.addEventListener('click', async (event) => {
+  const readMoreButton = event.target.closest('[data-expand-narration]');
+  if (readMoreButton) {
+    const fullNarration = readMoreButton.parentElement.querySelector('[data-full-narration]');
+    if (fullNarration) {
+      fullNarration.hidden = false;
+      readMoreButton.remove();
+    }
+    return;
+  }
+
   const copyButton = event.target.closest('[data-copy-share]');
   if (!copyButton) return;
   const url = copyButton.dataset.copyShare;
