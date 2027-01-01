@@ -1,3 +1,4 @@
+import {readCategories} from './categories.js';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { renderMediaIntoSlot } from './media/media-renderer.js';
 import { openEditorModal, closeEditorModal, detectMediaSource } from './media/media-editor.js';
@@ -10,7 +11,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 const state = { session: null, profile: null, news: [] };
-const CATEGORIES = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya', 'Liputan', 'Umum'];
+let CATEGORIES = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya', 'Liputan', 'Umum'];
 const $ = (selector, root = document) => root.querySelector(selector);
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (ch) => ({
@@ -181,8 +182,21 @@ async function loadNews() {
   const headline = $('.headline-article');
   headline?.setAttribute('aria-busy', 'true');
   try {
-    const { data, error } = await supabase.from('news').select('*')
-      .eq('status', 'published')
+    const requestedCategory = new URLSearchParams(location.search).get('category');
+    let categoryTitle = null;
+    if (requestedCategory) {
+      const categories = await readCategories(supabase);
+      const category = categories.find(c => c.slug === requestedCategory && c.active);
+      if (!category) throw new Error('Kategori tidak ditemukan atau nonaktif');
+      categoryTitle = category.title;
+      const children = categories.filter(c => c.active && c.parent_id === category.id).map(c => c.title);
+      document.title = category.title + ' | FixWebNews';
+      const bar = $('.edition-bar span'); if (bar) bar.textContent = 'KATEGORI / ' + category.title;
+      var categoryNames = [category.title, ...children];
+    }
+    let newsQuery = supabase.from('news').select('*').eq('status', 'published');
+    if (categoryTitle) newsQuery = newsQuery.in('category', categoryNames);
+    const { data, error } = await newsQuery
       .order('is_pinned', { ascending: false })
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false }).limit(30);
@@ -459,6 +473,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const year = $('#current-year');
   if (year) year.textContent = String(new Date().getFullYear());
   document.addEventListener('header:loaded', updateAccountUi);
+  try {
+    const categories = await readCategories(supabase);
+    const names = categories.filter(c => c.active).map(c => c.title);
+    if (names.length) CATEGORIES = [...new Set([...names, ...CATEGORIES])];
+  } catch (e) { console.warn('Kategori belum tersedia:', e.message); }
   await Promise.all([initAuth(), loadNews()]);
   if (new URLSearchParams(location.search).get('panel') === 'redaksi' && isStaff()) {
     ensureAdminUi(); $('#fixweb-admin-panel').hidden = false; await refreshAdmin();
