@@ -356,7 +356,7 @@ export function openEditorModal({
     ${typeof uploadMedia === 'function' ? `<div class="field-row">
       <label for="editorUpload">Upload gambar atau video dari perangkat</label>
       <input id="editorUpload" type="file" accept="image/*,video/*" />
-      <small>File disimpan ke Supabase Storage. Tunggu sampai upload selesai.</small>
+      <small>Pilih gambar atau video untuk pratinjau. Upload dilakukan saat Simpan.</small>
       <div id="editorUploadStatus" role="status" aria-live="polite"></div>
     </div>` : ''}
     <div id="editorMediaPreview" class="media-preview-box">${buildMediaPreviewHtml(detectedInfo)}</div>
@@ -394,31 +394,49 @@ export function openEditorModal({
   const previewBox = fieldsEl.querySelector('#editorMediaPreview');
   const uploadInput = fieldsEl.querySelector('#editorUpload');
   const uploadStatus = fieldsEl.querySelector('#editorUploadStatus');
+  const posterInput = fieldsEl.querySelector('#editorPosterUrl');
+  let pendingFile = null;
+  let localPreviewUrl = '';
   let uploading = false;
-  uploadInput?.addEventListener('change', async () => {
+  const releasePreview = () => {
+    if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    localPreviewUrl = '';
+  };
+  const showPoster = (url) => {
+    previewBox.innerHTML = url
+      ? `<img src="${escapeHtmlFallback(url)}" alt="Pratinjau gambar" style="max-width:100%;max-height:240px;object-fit:contain">`
+      : '';
+  };
+  uploadInput?.addEventListener('change', () => {
     const file = uploadInput.files?.[0];
     if (!file) return;
-    uploading = true;
-    uploadInput.disabled = true;
-    const submit = form.querySelector('[type="submit"]');
-    if (submit) submit.disabled = true;
-    uploadStatus.textContent = 'Mengunggah file…';
-    try {
-      const result = await uploadMedia(file);
-      if (!result?.url) throw new Error('URL file tidak tersedia');
-      if (result.type === 'image') {
-        fieldsEl.querySelector('#editorPosterUrl').value = result.url;
-        mediaInput.value = '';
-      } else { mediaInput.value = result.url; fieldsEl.querySelector('#editorPosterUrl').value = ''; }
-      mediaInput.dispatchEvent(new Event('input'));
-      uploadStatus.textContent = 'Upload berhasil. Simpan perubahan untuk menerbitkan.';
-    } catch (error) {
-      uploadStatus.textContent = 'Upload gagal: ' + (error.message || error);
-    } finally {
-      uploading = false; uploadInput.disabled = false; uploadInput.value = '';
-      if (submit) submit.disabled = false;
+    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+      uploadStatus.textContent = 'Pilih gambar atau video.';
+      return;
     }
+    if (file.size > 50 * 1024 * 1024) {
+      uploadStatus.textContent = 'Ukuran maksimum 50 MB.';
+      uploadInput.value = '';
+      return;
+    }
+    releasePreview();
+    pendingFile = file;
+    localPreviewUrl = URL.createObjectURL(file);
+    mediaInput.value = '';
+    posterInput.value = '';
+    previewBox.innerHTML = file.type.startsWith('image/')
+      ? `<img src="${localPreviewUrl}" alt="Pratinjau gambar" style="max-width:100%;max-height:240px;object-fit:contain">`
+      : `<video src="${localPreviewUrl}" controls playsinline style="width:100%;max-height:240px"></video>`;
+    uploadStatus.textContent = 'Pratinjau lokal — file akan diunggah saat Simpan.';
   });
+  posterInput?.addEventListener('input', () => {
+    releasePreview(); pendingFile = null;
+    if (uploadInput) uploadInput.value = '';
+    if (posterInput.value.trim()) mediaInput.value = '';
+    showPoster(posterInput.value.trim());
+    if (uploadStatus) uploadStatus.textContent = '';
+  });
+  if (posterInput?.value && !currentUrl) showPoster(posterInput.value);
   let latestSourceType = currentUrl ? detectedInfo.source_type : 'none';
   let previewTimer = null;
   let previewRequestId = 0;
@@ -458,6 +476,9 @@ export function openEditorModal({
 
   mediaInput?.addEventListener('input', () => {
     const val = String(mediaInput.value || '').trim();
+    releasePreview(); pendingFile = null;
+    if (uploadInput) uploadInput.value = '';
+    if (val) posterInput.value = '';
     // Batalkan preview lama segera saat pengguna mulai mengganti URL.
     previewRequestId++;
     previewAbortController?.abort();
@@ -485,6 +506,32 @@ export function openEditorModal({
   const onSubmitHandler = async (e) => {
     e.preventDefault();
     if (uploading) return;
+    if (pendingFile) {
+      uploading = true;
+      const submit = form.querySelector('[type="submit"]');
+      if (submit) submit.disabled = true;
+      uploadStatus.textContent = 'Mengunggah file…';
+      try {
+        const result = await uploadMedia(pendingFile);
+        if (!result?.url) throw new Error('URL file tidak tersedia');
+        if (result.type === 'image') {
+          posterInput.value = result.url;
+          mediaInput.value = '';
+        } else {
+          mediaInput.value = result.url;
+          posterInput.value = '';
+        }
+        pendingFile = null;
+        releasePreview();
+        uploadStatus.textContent = 'Upload selesai. Menyimpan berita…';
+      } catch (error) {
+        uploadStatus.textContent = 'Upload gagal: ' + (error.message || error);
+        return;
+      } finally {
+        uploading = false;
+        if (submit) submit.disabled = false;
+      }
+    }
     const mediaUrl = String(mediaInput?.value || '').trim();
     const info = detectMediaSource(mediaUrl, latestSourceType);
 
@@ -511,8 +558,8 @@ export function openEditorModal({
     }
   };
 
-  const onCancelHandler = () => closeEditorModal();
-  const onCloseHandler = () => closeEditorModal();
+  const onCancelHandler = () => { releasePreview(); closeEditorModal(); };
+  const onCloseHandler = () => { releasePreview(); closeEditorModal(); };
 
   form.addEventListener('submit', onSubmitHandler);
   btnCancel?.addEventListener('click', onCancelHandler);
