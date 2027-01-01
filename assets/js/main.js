@@ -390,7 +390,7 @@ function updateAccountUi() {
       : `<span class="auth-avatar-fallback">${escapeHtml(displayName.slice(0, 1).toUpperCase())}</span>`;
     toggle.innerHTML = avatar;
     dropdown.innerHTML = `<div class="auth-dropdown-meta"><strong>${escapeHtml(displayName)}</strong><small>${escapeHtml(user.email || '')} · ${escapeHtml(profile?.role || 'reader')}</small></div>
-      ${staff ? '<button type="button" data-auth-action="admin">Panel Redaksi</button>' : '<p class="auth-dropdown-note">Akun pembaca</p>'}
+      ${(!profile?.is_banned && ['editor','admin','super_user'].includes(profile?.role)) ? '<a href="/dashboard/">Dashboard</a>' : ''}${staff ? '<button type="button" data-auth-action="admin">Panel Redaksi</button>' : '<p class="auth-dropdown-note">Akun pembaca</p>'}
       <button type="button" data-auth-action="signout">Keluar</button>`;
   }
   dropdown.querySelectorAll('[data-auth-action]').forEach((button) => {
@@ -460,6 +460,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (year) year.textContent = String(new Date().getFullYear());
   document.addEventListener('header:loaded', updateAccountUi);
   await Promise.all([initAuth(), loadNews()]);
+  if (new URLSearchParams(location.search).get('panel') === 'redaksi' && isStaff()) {
+    ensureAdminUi(); $('#fixweb-admin-panel').hidden = false; await refreshAdmin();
+  }
   // Header dapat selesai dimuat sebelum atau sesudah auth.
   updateAccountUi();
 });
