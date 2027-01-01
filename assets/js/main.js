@@ -31,7 +31,7 @@ const textExcerpt = (value = '', max = 180) => {
 function shareMarkup(item, compact = false) {
   const slug = item.slug || item.id;
   const shareUrl = `${window.location.origin}/share/${encodeURIComponent(slug)}`;
-  const shareText = `${item.title || 'Berita FixWebNews'} — ${textExcerpt(item.summary || item.narration || '', 160)}\n${shareUrl}`;
+  const shareText = `${item.title || 'Berita FixWebNews'}\n\n${item.summary || ''}\n\n${item.narration || ''}\n\nBaca selengkapnya: ${shareUrl}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   return `<div class="news-share-actions${compact ? ' is-compact' : ''}">
     <a class="news-share-whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Bagikan berita ke WhatsApp">
