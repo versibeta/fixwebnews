@@ -278,17 +278,22 @@ async function refreshAdmin() {
 
 // Public news media; write access is enforced by Storage RLS.
 async function uploadNewsMedia(file) {
-  if (!isStaff() || !state.session?.user?.id) throw new Error('Silakan login sebagai admin.');
-  const image = ['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type);
-  const video = ['video/mp4','video/webm','video/quicktime'].includes(file.type);
-  if (!image && !video) throw new Error('Format tidak didukung. Gunakan JPG, PNG, WebP, GIF, AVIF, MP4, WebM atau MOV.');
-  if (file.size > 50 * 1024 * 1024) throw new Error('Ukuran maksimum 50 MB.');
-  const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[file.type];
-  const path = 'upload/' + state.session.user.id + '/' + crypto.randomUUID() + '.' + ext;
-  const bucket = supabase.storage.from('news-media');
-  const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
-  return { url: bucket.getPublicUrl(path).data.publicUrl, type: image ? 'image' : 'video' };
+  if (!isStaff() || !state.session?.access_token) throw new Error('Silakan login sebagai admin.');
+  if (file.size > 4 * 1024 * 1024) throw new Error('Ukuran maksimum 4 MB untuk upload ini.');
+  const content = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.readAsDataURL(file);
+  });
+  const res = await fetch('/.netlify/functions/upload-media', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', Authorization:'Bearer ' + state.session.access_token},
+    body: JSON.stringify({type:file.type, content})
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.error || 'Upload GitHub gagal');
+  return result;
 }
 
 async function openMediaEditor(item) {
