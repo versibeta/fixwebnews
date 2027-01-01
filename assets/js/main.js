@@ -128,9 +128,25 @@ async function loadNews() {
       renderEmpty($('.article-grid'), 'Belum ada artikel pilihan.');
       return;
     }
-    renderHeadline(state.news[0]);
-    renderLatest(state.news);
-    renderSecondary(state.news);
+
+    // URL /share/{slug} tetap menggunakan homepage dan renderer media yang sama.
+    const shareMatch = window.location.pathname.match(/^\\/share\\/([^/]+)\\/?$/);
+    let headlineItem = state.news[0];
+    if (shareMatch) {
+      const requestedSlug = decodeURIComponent(shareMatch[1]);
+      const { data: sharedItem, error: shareError } = await supabase.from('news')
+        .select('*').eq('slug', requestedSlug).eq('status', 'published').maybeSingle();
+      if (shareError) throw shareError;
+      if (!sharedItem) {
+        renderEmpty($('.article-body'), 'Berita yang dibagikan tidak ditemukan atau belum diterbitkan.');
+        return;
+      }
+      headlineItem = sharedItem;
+      document.title = `${sharedItem.title || 'FixWeb News'} | FixWebNews`;
+    }
+    renderHeadline(headlineItem);
+    renderLatest(state.news.filter((item) => item.id !== headlineItem.id));
+    renderSecondary(state.news.filter((item) => item.id !== headlineItem.id));
   } catch (error) {
     console.error('FixWebNews gagal memuat berita:', error);
     const message = `Berita belum dapat dimuat: ${error.message || 'periksa koneksi dan RLS'}`;
