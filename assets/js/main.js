@@ -164,12 +164,12 @@ function renderHeadline(item, isSharePage = false) {
       ${isSharePage ? renderAuthorCredit(item) : ''}
       ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
-      ${isSharePage ? '<button type="button" class="article-back-top" aria-label="Kembali ke bagian atas artikel"><span aria-hidden="true">↑</span><span>Kembali ke atas</span></button>' : ''}
+      <button type="button" class="article-back-top" aria-label="Kembali ke judul artikel"><span aria-hidden="true">↑</span><span>Kembali ke atas</span></button>
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
     const backTop=$('.article-back-top',body);
     backTop?.addEventListener('click',()=>{
-      const target=body.querySelector('[data-editorial-tablist]') || body.querySelector('h1');
+      const target=body.querySelector('h1');
       target?.scrollIntoView({behavior:'smooth',block:'start'});
     });
     body.querySelectorAll('[data-editorial-tab]').forEach(tab=>tab.addEventListener('click',()=>{
