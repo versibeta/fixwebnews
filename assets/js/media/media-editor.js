@@ -264,6 +264,7 @@ export function closeEditorModal() {
 export function openEditorModal({
   mode = 'create',
   categories = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya'],
+  categoryLabels = {},
   initialValues = {},
   onSubmit,
   uploadMedia,
@@ -310,7 +311,7 @@ export function openEditorModal({
               ${categories
                 .map(
                   (c) =>
-                    `<option value="${escapeHtmlFallback(c)}" ${c === currentCat ? 'selected' : ''}>${escapeHtmlFallback(c)}</option>`
+                    `<option value="${escapeHtmlFallback(c)}" ${c === currentCat ? 'selected' : ''}>${escapeHtmlFallback(categoryLabels[c] || c)}</option>`
                 )
                 .join('')}
             </select>
