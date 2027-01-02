@@ -45,6 +45,7 @@ function shareMarkup(item, compact = false) {
       <svg class="share-icon-link" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>
       <svg class="share-icon-check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
     </button>
+    ${!compact && /^\/share\/[^/]+\/?$/.test(location.pathname) ? '<span class="discussion-action-slot"></span>' : ''}
   </div>`;
 }
 
