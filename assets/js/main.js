@@ -161,10 +161,10 @@ function renderLatest(items) {
   `).join('');
 }
 
-function renderSecondary(items) {
+function renderSecondary(items, showAll = false) {
   const grid = $('.article-grid');
   if (!grid) return;
-  const selected = items.slice(1, 5);
+  const selected = showAll ? items : items.slice(1, 5);
   if (!selected.length) return renderEmpty(grid, 'Belum ada artikel pilihan lainnya.');
   grid.innerHTML = selected.map((item) => `
     <article class="small-article">
@@ -194,7 +194,13 @@ async function loadNews() {
       const children = categories.filter(c => c.active && ids.has(c.id) && c.id !== category.id).map(c => c.title);
       document.title = category.title + ' | FixWebNews';
       const bar = $('.edition-bar span'); if (bar) bar.textContent = 'KATEGORI / ' + category.title;
+      const home = $('.news-home');
+      home?.classList.add('is-category-page');
+      const sectionTitle = $('.secondary-section .news-heading h2');
+      if (sectionTitle) sectionTitle.textContent = category.title;
       var categoryNames = [category.title, ...children];
+    } else {
+      $('.news-home')?.classList.remove('is-category-page');
     }
     let newsQuery = supabase.from('news').select('*').eq('status', 'published');
     if (categoryTitle) newsQuery = newsQuery.in('category', categoryNames);
@@ -205,9 +211,13 @@ async function loadNews() {
     if (error) throw error;
     state.news = Array.isArray(data) ? data : [];
     if (!state.news.length) {
-      renderEmpty($('.latest-list'), 'Belum ada berita yang diterbitkan.');
-      renderEmpty($('.article-body'), 'Belum ada berita utama.');
-      renderEmpty($('.article-grid'), 'Belum ada artikel pilihan.');
+      if (categoryTitle) {
+        renderEmpty($('.article-grid'), 'Belum ada berita dalam kategori ini.');
+      } else {
+        renderEmpty($('.latest-list'), 'Belum ada berita yang diterbitkan.');
+        renderEmpty($('.article-body'), 'Belum ada berita utama.');
+        renderEmpty($('.article-grid'), 'Belum ada artikel pilihan.');
+      }
       return;
     }
 
@@ -228,6 +238,9 @@ async function loadNews() {
       const otherNews = state.news.filter((item) => item.id !== sharedItem.id);
       renderLatest(otherNews);
       renderSecondary(otherNews);
+    } else if (categoryTitle) {
+      renderLatest(state.news);
+      renderSecondary(state.news, true);
     } else {
       renderHeadline(state.news[0]);
       renderLatest(state.news);
