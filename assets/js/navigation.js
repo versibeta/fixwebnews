@@ -10,7 +10,7 @@ const categoryClient=createClient(
 const folderIcon = () => `<svg class="category-icon folder-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>`;
 const fileIcon = `<svg class="category-icon file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let categoryRows=[],frameStack=[],navigationElement=null,menuToggle=null,overlay=null;
+let categoryRows=[],usedCategoryTitles=new Set(),frameStack=[],navigationElement=null,menuToggle=null,overlay=null;
 let canManageCategories=false,editingId=null;
 
 function findCategory(rows,id){
@@ -69,7 +69,9 @@ function makeNode(row){
     const tools=document.createElement('span');tools.className='category-manage-tools';
     const add=document.createElement('button');add.type='button';add.dataset.addChild=row.id;add.className='category-add-button';add.textContent='+';add.title='Tambah subkategori untuk '+row.title;add.setAttribute('aria-label',add.title);
     const edit=document.createElement('button');edit.type='button';edit.dataset.editCategory=row.id;edit.className='category-edit-button';edit.textContent='✎';edit.title='Edit '+row.title;edit.setAttribute('aria-label',edit.title);
-    tools.append(add,edit);line.append(tools);
+    tools.append(add,edit);
+    if(!hasChildren&&!usedCategoryTitles.has(String(row.title||'').trim())){const del=document.createElement('button');del.type='button';del.dataset.deleteCategory=row.id;del.className='category-delete-button';del.textContent='🗑️';del.title='Hapus kategori kosong';del.setAttribute('aria-label','Hapus kategori '+row.title);tools.append(del)}
+    line.append(tools);
   }
   item.append(line);return item;
 }
@@ -93,7 +95,12 @@ function renderFrame(){
   const extra=document.createElement('div');extra.className='navigation-extra';extra.innerHTML='<a href="/pages/community/">Community</a><a href="/pages/about/">About</a>';frame.append(extra);inner.append(frame);
 }
 
-async function loadCategoryRows(){categoryRows=await readCategories(categoryClient);}
+async function loadCategoryRows(){
+  categoryRows=await readCategories(categoryClient);
+  const {data,error}=await categoryClient.from('news').select('category');
+  if(error)throw error;
+  usedCategoryTitles=new Set((data||[]).map(item=>String(item.category||'').trim()).filter(Boolean));
+}
 async function checkManagerRole(){
   try{const {data:{session}}=await categoryClient.auth.getSession();if(!session){canManageCategories=false;return}
     const {data,error}=await categoryClient.from('profiles').select('role,is_banned').eq('id',session.user.id).maybeSingle();
@@ -120,7 +127,8 @@ function initNavigation(){
   navigationElement.hidden=true;navigationElement.setAttribute('aria-hidden','true');menuToggle.setAttribute('aria-expanded','false');
   menuToggle.addEventListener('click',event=>{event.stopPropagation();navigationElement.hidden?openNavigation():closeNavigation()});overlay.addEventListener('click',closeNavigation);
   navigationElement.addEventListener('click',event=>{
-    const add=event.target.closest('[data-add-child]'),edit=event.target.closest('[data-edit-category]'),button=event.target.closest('[data-open-category]');
+    const add=event.target.closest('[data-add-child]'),edit=event.target.closest('[data-edit-category]'),del=event.target.closest('[data-delete-category]'),button=event.target.closest('[data-open-category]');
+    if(del&&canManageCategories){const row=findCategory(categoryTree(categoryRows,false),del.dataset.deleteCategory);if(!row||(row.children||[]).length||usedCategoryTitles.has(String(row.title||'').trim()))return alert('Kategori tidak kosong atau masih digunakan.');if(!confirm('Hapus kategori “'+row.title+'”? Kategori hanya dapat dihapus jika tidak memiliki artikel maupun subkategori.'))return;del.disabled=true;categoryClient.rpc('delete_empty_category',{p_category_id:row.id}).then(async({error})=>{if(error)throw error;await loadCategoryRows();frameStack=frameStack.filter(id=>findCategory(categoryTree(categoryRows,false),id));renderFrame()}).catch(error=>{alert('Kategori gagal dihapus: '+error.message);del.disabled=false});return}
     if(add&&canManageCategories){const frame=navigationElement.querySelector('.category-explorer-frame');frame.querySelector('.category-inline-form')?.remove();frame.insertBefore(renderCategoryForm(null,add.dataset.addChild),frame.querySelector('.category-frame-grid'));return}
     if(edit&&canManageCategories){const row=findCategory(categoryTree(categoryRows,false),edit.dataset.editCategory);if(row){const frame=navigationElement.querySelector('.category-explorer-frame');frame.querySelector('.category-inline-form')?.remove();frame.insertBefore(renderCategoryForm(row),frame.querySelector('.category-frame-grid'))}return}
     if(button){const row=findCategory(categoryTree(categoryRows,false),button.dataset.openCategory);if(row){frameStack.push(row.id);renderFrame()}return}
