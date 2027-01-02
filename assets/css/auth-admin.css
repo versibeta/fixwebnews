@@ -49,7 +49,7 @@
 .wwhf-editor{display:grid;gap:14px;margin-top:12px}
 .wwhf-editor-section{border:1px solid #d0d7de;border-radius:10px;padding:13px;background:#fff}
 .wwhf-editor-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
-.wwhf-editor-heading label{font-weight:750;letter-spacing:.04em;color:#24292f}
+.wwhf-editor-heading label{font-weight:800;letter-spacing:.04em;color:#000}
 .wwhf-editor-heading>span{color:#424a53;font-size:12px}
 .wwhf-help-trigger{width:25px;height:25px;border:1px solid #8c959f;border-radius:50%;background:transparent;color:#24292f;font-weight:700;line-height:1;cursor:pointer}
 .wwhf-help-trigger[aria-expanded=true]{background:#0969da;color:#fff;border-color:#0969da}
@@ -60,3 +60,9 @@
 
 /* Readable editorial help on the light editor surface. */
 .wwhf-help-popover { color: #24292f; }
+
+/* Staff shortcut at the top of the article */
+.article-editor-toolbar{display:flex;justify-content:flex-end;margin:0 0 10px}
+.article-editor-toolbar .news-body-edit{display:inline-flex;align-items:center;gap:6px;background:#17263b;color:#fff;border:1px solid #17263b;border-radius:8px;padding:8px 12px;font:600 14px/1.3 sans-serif;cursor:pointer}
+.article-editor-toolbar .news-body-edit:hover{background:#263b57}
+.article-editor-toolbar .news-body-edit:focus-visible{outline:2px solid #0969da;outline-offset:3px}
