@@ -22,9 +22,9 @@ function slugify(value){return String(value||'').toLowerCase().normalize('NFD').
 function renderCategoryForm(row=null,parentId=null){
   editingId=row?.id||null;
   const form=document.createElement('form');form.className='category-inline-form';
-  const parentOptions=categoryRows.filter(r=>String(r.id)!==String(row?.id||'')).map(r=>r);
+  const excluded=row?.id?categoryDescendants(categoryRows,row.id):new Set();
   const flat=[];const walk=(items,depth=0)=>items.forEach(r=>{flat.push({r,depth});walk(r.children||[],depth+1)});walk(categoryTree(categoryRows,false));
-  const options=flat.filter(x=>x.r.id!==row?.id).map(x=>'<option value="'+esc(x.r.id)+'">'+('— '.repeat(x.depth))+esc(x.r.title)+'</option>').join('');
+  const options=flat.filter(x=>!excluded.has(x.r.id)).map(x=>'<option value="'+esc(x.r.id)+'">'+('— '.repeat(x.depth))+esc(x.r.title)+'</option>').join('');
   form.innerHTML=`<div class="category-inline-form-head"><div><small>${row?'UBAH KATEGORI':'PENGELOLAAN KATEGORI'}</small><strong>${row?'Edit kategori':'Tambah kategori'}</strong></div><button type="button" class="category-form-cancel" aria-label="Tutup form">×</button></div>
     <label>Nama kategori<input name="title" maxlength="100" required value="${esc(row?.title||'')}" placeholder="Nama kategori"></label>
     <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(row?.slug||'')}" placeholder="nama-kategori"></label>
