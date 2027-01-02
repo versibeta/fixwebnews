@@ -908,3 +908,13 @@
  .news-home.is-category-page .article-grid.view-grid { grid-template-columns:1fr; }
 }
 @media(max-width:360px) { .category-thumb { flex-basis:88px; width:88px; } }
+
+/* Smart Editorial Tabs — WWHF */
+.editorial-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:22px 0 26px;padding:0 0 8px;border-bottom:1px solid var(--border-color,#d0d7de)}
+.editorial-tab{appearance:none;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;padding:9px 15px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.editorial-tab:hover{background:rgba(127,127,127,.09)}
+.editorial-tab.is-active{border-color:var(--border-color,#d0d7de);background:var(--card-bg,#f6f8fa);box-shadow:inset 0 -2px 0 var(--accent,#0969da)}
+.editorial-section{scroll-margin-top:90px;margin:28px 0}
+.editorial-section>h2{font-size:1.3rem;margin:0 0 14px}
+.editorial-section>h2 span{font:400 .8em system-ui,sans-serif;color:var(--muted,#6e7781)}
+@media(max-width:600px){.editorial-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.editorial-tab{padding:10px 3px}.editorial-section{scroll-margin-top:72px}}
