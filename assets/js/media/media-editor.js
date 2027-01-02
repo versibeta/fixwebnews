@@ -397,9 +397,9 @@ export function openEditorModal({
   const contentUrl = fieldsEl.querySelector('#editorContentUrl');
   const syncSource = () => {
     const mode = sourceSelect?.value || 'editor';
-    if (htmlFields) htmlFields.hidden = mode !== 'html';
-    if (urlFields) urlFields.hidden = mode !== 'url';
-    if (bodyFields) bodyFields.hidden = mode !== 'editor';
+    if (htmlFields) { htmlFields.hidden = mode !== 'html'; htmlFields.style.display = mode === 'html' ? '' : 'none'; }
+    if (urlFields) { urlFields.hidden = mode !== 'url'; urlFields.style.display = mode === 'url' ? '' : 'none'; }
+    if (bodyFields) { bodyFields.hidden = mode !== 'editor'; bodyFields.style.display = mode === 'editor' ? '' : 'none'; }
     if (htmlInput) { htmlInput.disabled = mode !== 'html'; htmlInput.required = mode === 'html'; }
     if (contentUrl) { contentUrl.disabled = mode !== 'url'; contentUrl.required = mode === 'url'; }
     const body = fieldsEl.querySelector('#editorBody');
@@ -464,6 +464,9 @@ export function openEditorModal({
       pop.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
     });
     syncMode();
+    // Keep inactive content fields out of browser validation.
+    formatSelect.addEventListener('change', syncSource);
+    syncSource();
   }
   let markdownPreview = null;
   if (bodyInput) {
