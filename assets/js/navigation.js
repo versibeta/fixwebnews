@@ -15,154 +15,202 @@ const folderIcon = (open=false) => `
 
 const fileIcon = `
   <svg class="category-icon file-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 3.75h7l4 4v12.5H7z"/>
-    <path d="M14 3.75v4h4M10 12h5M10 15.5h5"/>
+    <path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/>
   </svg>`;
 
-function makeCategoryList(rows, depth=0) {
-  const list=document.createElement('ul');
-  list.className='category-tree-list';
-  if(depth===0) list.classList.add('category-tree-root');
+let categoryRows=[];
+let frameStack=[];
+let navigationElement=null;
+let menuToggle=null;
+let overlay=null;
 
-  rows.forEach(row=>{
-    const children=(row.children||[]).filter(child=>child.show_in_navigation || (child.children||[]).length);
-    if(!row.show_in_navigation && !children.length) return;
+function makeNode(row,depth=0){
+  const children=row.children||[];
+  const hasChildren=children.length>0;
+  const item=document.createElement('div');
+  item.className='category-explorer-node';
+  item.style.setProperty('--node-depth',depth);
 
-    const item=document.createElement('li');
-    item.className='category-tree-item';
+  const line=document.createElement('div');
+  line.className='category-explorer-row';
 
-    if(children.length) {
-      item.classList.add('has-children');
-      const line=document.createElement('div');
-      line.className='category-tree-row';
+  if(hasChildren){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='category-explorer-folder';
+    button.dataset.openCategory=row.id;
+    button.setAttribute('aria-label',`Apri ${row.title}`);
+    button.innerHTML=folderIcon(false);
+    const title=document.createElement('span');
+    title.className='category-explorer-title';
+    title.textContent=row.title;
+    button.append(title);
+    const arrow=document.createElement('span');
+    arrow.className='category-explorer-arrow';
+    arrow.innerHTML='›';
+    button.append(arrow);
+    line.append(button);
+    item.append(line);
 
-      const toggle=document.createElement('button');
-      toggle.type='button';
-      toggle.className='category-folder-toggle';
-      toggle.setAttribute('aria-expanded','false');
-      toggle.setAttribute('aria-label',`Buka subkategori ${row.title}`);
-      toggle.innerHTML=folderIcon(false);
-
-      const label=document.createElement('a');
-      label.className='category-tree-link';
-      label.href=row.show_in_navigation ? categoryLink(row) : '#';
-      label.textContent=row.title;
-      if(!row.show_in_navigation) {
-        label.setAttribute('aria-hidden','true');
-        label.tabIndex=-1;
-        label.classList.add('category-tree-label-only');
-      }
-
-      const nested=makeCategoryList(children,depth+1);
-      nested.hidden=true;
-      nested.classList.add('category-tree-nested');
-
-      toggle.addEventListener('click',()=>{
-        const open=toggle.getAttribute('aria-expanded')==='true';
-        toggle.setAttribute('aria-expanded',String(!open));
-        toggle.setAttribute('aria-label',`${open?'Buka':'Tutup'} subkategori ${row.title}`);
-        toggle.innerHTML=folderIcon(!open);
-        nested.hidden=open;
-        item.classList.toggle('is-open',!open);
-      });
-
-      line.append(toggle,label);
-      item.append(line,nested);
-    } else {
-      const line=document.createElement('div');
-      line.className='category-tree-row category-tree-row-leaf';
-      const icon=document.createElement('span');
-      icon.className='category-file-symbol';
-      icon.innerHTML=fileIcon;
-      const link=document.createElement('a');
-      link.className='category-tree-link';
-      link.href=categoryLink(row);
-      link.textContent=row.title;
-      line.append(icon,link);
-      item.append(line);
+    const descendants=children.filter(child=>child.show_in_navigation || (child.children||[]).some(grand=>grand.show_in_navigation));
+    if(descendants.length){
+      const nested=document.createElement('div');
+      nested.className='category-explorer-descendants';
+      descendants.forEach(child=>nested.append(makeNode(child,depth+1)));
+      item.append(nested);
     }
-    list.append(item);
-  });
-  return list;
+  }else if(row.show_in_navigation){
+    const link=document.createElement('a');
+    link.className='category-explorer-file';
+    link.href=categoryLink(row);
+    link.innerHTML=fileIcon;
+    const title=document.createElement('span');
+    title.textContent=row.title;
+    link.append(title);
+    line.append(link);
+    item.append(line);
+  }
+  return item;
+}
+
+function renderFrame(){
+  if(!navigationElement)return;
+  const inner=navigationElement.querySelector('.navigation-inner');
+  if(!inner)return;
+  inner.replaceChildren();
+
+  const frame=document.createElement('section');
+  frame.className='category-explorer-frame';
+
+  const header=document.createElement('div');
+  header.className='category-explorer-header';
+
+  const current=frameStack[frameStack.length-1]||null;
+  if(current){
+    const back=document.createElement('button');
+    back.type='button';
+    back.className='category-explorer-back';
+    back.setAttribute('aria-label','Kembali ke kategori sebelumnya');
+    back.innerHTML='<span aria-hidden="true">←</span>';
+    back.addEventListener('click',()=>{frameStack.pop();renderFrame()});
+    header.append(back);
+  }else{
+    const spacer=document.createElement('span');
+    spacer.className='category-explorer-back-spacer';
+    header.append(spacer);
+  }
+
+  const heading=document.createElement('div');
+  heading.className='category-explorer-heading';
+  heading.innerHTML='<small>KATEGORI</small>';
+  const title=document.createElement('strong');
+  title.textContent=current?current.title:'Jelajahi kategori';
+  heading.append(title);
+  header.append(heading);
+
+  const close=document.createElement('button');
+  close.type='button';
+  close.className='category-explorer-close';
+  close.setAttribute('aria-label','Tutup bingkai navigasi');
+  close.innerHTML='×';
+  close.addEventListener('click',closeNavigation);
+  header.append(close);
+  frame.append(header);
+
+  const rows=current?(current.children||[]):categoryTree(categoryRows);
+  const visible=rows.filter(row=>row.show_in_navigation || (row.children||[]).some(child=>child.show_in_navigation || (child.children||[]).length));
+  const grid=document.createElement('div');
+  grid.className='category-frame-grid';
+  if(!visible.length){
+    const empty=document.createElement('p');
+    empty.className='category-explorer-empty';
+    empty.textContent='Belum ada kategori di bagian ini.';
+    grid.append(empty);
+  }else{
+    visible.forEach(row=>grid.append(makeNode(row)));
+  }
+  frame.append(grid);
+  inner.append(frame);
 }
 
 async function loadCategoryMenu(){
-  const target=document.getElementById('category-menu');
-  if(!target)return;
   try{
-    const rows=await readCategories(categoryClient);
-    const tree=categoryTree(rows);
-    target.replaceChildren(makeCategoryList(tree));
+    categoryRows=await readCategories(categoryClient);
+    renderFrame();
   }catch(error){
+    const inner=navigationElement?.querySelector('.navigation-inner');
+    if(inner)inner.textContent='Kategori belum tersedia.';
     console.warn('Kategori belum tersedia:',error.message);
-    target.textContent='Kategori belum tersedia.';
   }
 }
 
-/* FIXWEB NEWS — NAVIGATION MODULE */
-document.addEventListener('header:loaded',initNavigation);
+function openNavigation(){
+  navigationElement.hidden=false;
+  navigationElement.setAttribute('aria-hidden','false');
+  document.body.classList.add('nav-open');
+  menuToggle?.classList.add('active');
+  menuToggle?.setAttribute('aria-expanded','true');
+  menuToggle?.setAttribute('aria-label','Close navigation');
+  requestAnimationFrame(()=>{
+    navigationElement.classList.add('active');
+    overlay?.classList.add('active');
+  });
+}
+function closeNavigation(){
+  if(!navigationElement)return;
+  navigationElement.classList.remove('active');
+  overlay?.classList.remove('active');
+  menuToggle?.classList.remove('active');
+  menuToggle?.setAttribute('aria-expanded','false');
+  menuToggle?.setAttribute('aria-label','Open navigation');
+  navigationElement.setAttribute('aria-hidden','true');
+  document.body.classList.remove('nav-open');
+  navigationElement.hidden=true;
+}
 
 function initNavigation(){
-  loadCategoryMenu();
-
-  const toggle=document.getElementById('menu-toggle');
-  const navigation=document.getElementById('primary-navigation');
-  if(!toggle||!navigation){
-    console.error('Navigation elements not found.');
-    return;
+  navigationElement=document.getElementById('primary-navigation');
+  menuToggle=document.getElementById('menu-toggle');
+  if(!navigationElement||!menuToggle)return;
+  if(!navigationElement.querySelector('.navigation-inner')){
+    const inner=document.createElement('div');
+    inner.className='navigation-inner';
+    navigationElement.append(inner);
   }
-
-  let overlay=document.getElementById('nav-overlay');
+  overlay=document.getElementById('nav-overlay');
   if(!overlay){
     overlay=document.createElement('div');
     overlay.id='nav-overlay';
     overlay.className='nav-overlay';
-    document.body.appendChild(overlay);
+    document.body.append(overlay);
   }
+  navigationElement.hidden=true;
+  navigationElement.setAttribute('aria-hidden','true');
+  menuToggle.setAttribute('aria-expanded','false');
 
-  navigation.hidden=true;
-  navigation.setAttribute('aria-hidden','true');
-  toggle.setAttribute('aria-expanded','false');
-
-  function openNavigation(){
-    navigation.hidden=false;
-    navigation.setAttribute('aria-hidden','false');
-    document.body.classList.add('nav-open');
-    toggle.classList.add('active');
-    toggle.setAttribute('aria-expanded','true');
-    toggle.setAttribute('aria-label','Close navigation');
-    requestAnimationFrame(()=>{
-      navigation.classList.add('active');
-      overlay.classList.add('active');
-    });
-  }
-
-  function closeNavigation(){
-    navigation.classList.remove('active');
-    overlay.classList.remove('active');
-    toggle.classList.remove('active');
-    toggle.setAttribute('aria-expanded','false');
-    toggle.setAttribute('aria-label','Open navigation');
-    navigation.setAttribute('aria-hidden','true');
-    document.body.classList.remove('nav-open');
-    navigation.hidden=true;
-  }
-
-  toggle.addEventListener('click',event=>{
+  menuToggle.addEventListener('click',event=>{
     event.stopPropagation();
-    toggle.getAttribute('aria-expanded')==='true'
-      ? closeNavigation()
-      : openNavigation();
+    navigationElement.hidden?openNavigation():closeNavigation();
   });
-
   overlay.addEventListener('click',closeNavigation);
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape') closeNavigation();
+  navigationElement.addEventListener('click',event=>{
+    const button=event.target.closest('[data-open-category]');
+    if(button){
+      const row=findCategory(categoryRows,button.dataset.openCategory);
+      if(row){frameStack.push(row);renderFrame()}
+      return;
+    }
+    if(event.target.closest('a'))closeNavigation();
   });
-
-  navigation.addEventListener('click',event=>{
-    if(event.target.closest('a')) closeNavigation();
-  });
-
-  console.log('FixWeb News navigation initialized.');
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNavigation()});
+  loadCategoryMenu();
 }
+function findCategory(rows,id){
+  for(const row of rows){
+    if(row.id===id)return row;
+    const found=findCategory(row.children||[],id);
+    if(found)return found;
+  }
+  return null;
+}
+document.addEventListener('header:loaded',initNavigation);
