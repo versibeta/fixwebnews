@@ -469,7 +469,7 @@ function updateAccountUi() {
   const staff = isStaff();
   if (!user) {
     toggle.innerHTML = '<span aria-hidden="true">♙</span>';
-    dropdown.innerHTML = '<div class="auth-dropdown-meta"><strong>Tamu</strong><small>Masuk untuk mengelola berita</small></div><button type="button" data-auth-action="signin">Masuk dengan Google</button>';
+    dropdown.innerHTML = '<div class="auth-dropdown-meta"><strong>Pengunjung</strong><small>Masuk atau buat akun FixWebNews</small></div><button type="button" data-auth-action="signin">Lanjutkan dengan Google</button><a href="/pages/auth/login/">Masuk dengan email</a><a href="/pages/auth/register/">Daftar sebagai Pengunjung</a>';
   } else {
     const profile = state.profile;
     const displayName = profile?.full_name || user.email || 'Pengguna';
