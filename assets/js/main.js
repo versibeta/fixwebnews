@@ -282,7 +282,7 @@ function renderSecondary(items, showAll = false, isSharePage = false) {
     }).join('');
     return;
   }
-  grid.className = 'article-grid';
+  grid.className = 'article-grid home-view-' + (grid.dataset.viewMode || 'grid');
   grid.innerHTML = selected.map((item) => `
     <article class="small-article">
       <a class="article-cover news-cover-link" href="/share/${encodeURIComponent(item.slug || item.id)}" aria-label="Baca ${escapeHtml(item.title || 'berita')}">${item.poster_url ? `<img src="${escapeHtml(item.poster_url)}" alt="" loading="lazy">` : `<span>${escapeHtml(item.category || 'BERITA')}</span><strong>${escapeHtml(item.source_type && item.source_type !== 'none' ? item.source_type.toUpperCase() : 'FIXWEB NEWS')}</strong>`}</a>
@@ -323,10 +323,18 @@ function setupCategoryViewControls() {
     if (!button) return;
     grid.dataset.viewMode = button.dataset.view;
     controls.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    if (state.news.length) renderSecondary(state.news, true);
+    if (state.news.length) {
+      const category = new URLSearchParams(location.search).has('category');
+      const shared = /^\/share\/[^/]+\/?$/.test(location.pathname);
+      const items = shared ? state.news.filter(item => item.slug !== decodeURIComponent(location.pathname.split('/')[2])) : state.news;
+      renderSecondary(items, category, shared);
+    }
     controls.querySelector('[data-view="' + button.dataset.view + '"]')?.setAttribute('aria-pressed', 'true');
   });
-  controls.querySelector('[data-view="list"]')?.setAttribute('aria-pressed', 'true');
+  const category = new URLSearchParams(location.search).has('category');
+  const initial = category ? 'list' : 'grid';
+  grid.dataset.viewMode = initial;
+  controls.querySelector('[data-view="' + initial + '"]')?.setAttribute('aria-pressed', 'true');
 }
 
 async function loadNews() {
@@ -389,6 +397,7 @@ async function loadNews() {
       renderHeadline(sharedItem, true);
       const otherNews = state.news.filter((item) => item.id !== sharedItem.id);
       renderLatest(otherNews);
+      setupCategoryViewControls();
       renderSecondary(otherNews, false, true);
     } else if (categoryTitle) {
       setupCategoryViewControls();
@@ -396,6 +405,7 @@ async function loadNews() {
       renderSecondary(state.news, true);
       renderHeadline(state.news[0]);
     } else {
+      setupCategoryViewControls();
       renderHeadline(state.news[0]);
       renderLatest(state.news);
       renderSecondary(state.news);
