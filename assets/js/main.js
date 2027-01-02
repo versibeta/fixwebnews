@@ -224,6 +224,15 @@ function renderHeadline(item, isSharePage = false) {
       }
     }
 
+    if (isSharePage) {
+      const discussion = document.createElement('section');
+      discussion.className = 'news-discussion';
+      body.append(discussion);
+      import('./comments.js').then(({ mountComments }) => {
+        if (discussion.isConnected) mountComments(discussion, { supabase, item, state, escapeHtml });
+      }).catch(error => console.error('Diskusi gagal dimuat:', error));
+    }
+
     const backTop=$('.article-back-top',body);
     backTop?.addEventListener('click',()=>{
       const target=body.querySelector('h1');
