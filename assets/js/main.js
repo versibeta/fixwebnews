@@ -1,4 +1,4 @@
-import {readCategories} from './categories.js';
+import {readCategories, categoryDescendants, categoryTree, flattenCategories} from './categories.js';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { renderMediaIntoSlot } from './media/media-renderer.js';
 import { openEditorModal, closeEditorModal, detectMediaSource } from './media/media-editor.js';
@@ -189,7 +189,8 @@ async function loadNews() {
       const category = categories.find(c => c.slug === requestedCategory && c.active);
       if (!category) throw new Error('Kategori tidak ditemukan atau nonaktif');
       categoryTitle = category.title;
-      const children = categories.filter(c => c.active && c.parent_id === category.id).map(c => c.title);
+      const ids = categoryDescendants(categories, category.id);
+      const children = categories.filter(c => c.active && ids.has(c.id) && c.id !== category.id).map(c => c.title);
       document.title = category.title + ' | FixWebNews';
       const bar = $('.edition-bar span'); if (bar) bar.textContent = 'KATEGORI / ' + category.title;
       var categoryNames = [category.title, ...children];
@@ -475,7 +476,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.addEventListener('header:loaded', updateAccountUi);
   try {
     const categories = await readCategories(supabase);
-    const names = categories.filter(c => c.active).map(c => c.title);
+    const names = flattenCategories(categoryTree(categories)).map(c => c.title);
     if (names.length) CATEGORIES = [...new Set([...names, ...CATEGORIES])];
   } catch (e) { console.warn('Kategori belum tersedia:', e.message); }
   await Promise.all([initAuth(), loadNews()]);
