@@ -165,18 +165,56 @@ function renderSecondary(items, showAll = false) {
   const grid = $('.article-grid');
   if (!grid) return;
   const selected = showAll ? items : items.slice(1, 5);
-  if (!selected.length) return renderEmpty(grid, 'Belum ada artikel pilihan lainnya.');
+  if (!selected.length) return renderEmpty(grid, showAll ? 'Belum ada berita dalam kategori ini.' : 'Belum ada artikel pilihan lainnya.');
+  if (showAll) {
+    const mode = grid.dataset.viewMode || 'list';
+    grid.className = 'article-grid category-article-list view-' + mode;
+    grid.innerHTML = selected.map((item) => {
+      const url = '/share/' + encodeURIComponent(item.slug || item.id);
+      const hasPoster = Boolean(item.poster_url);
+      const hasVideo = Boolean(item.media_url && item.source_type && item.source_type !== 'none');
+      const media = hasPoster
+        ? '<a class="category-thumb" href="' + url + '" aria-label="Baca artikel"><img src="' + escapeHtml(item.poster_url) + '" alt="" loading="lazy"></a>'
+        : hasVideo
+          ? '<a class="category-thumb category-video-thumb" href="' + url + '" aria-label="Buka video"><span aria-hidden="true">▶</span><small>VIDEO</small></a>'
+          : '';
+      return '<article class="category-article-row' + (!media ? ' no-media' : '') + '">' + media +
+        '<div class="category-article-content"><span class="post-category">' + escapeHtml(item.category || 'Umum') + '</span>' +
+        '<h3><a class="news-title-link" href="' + url + '">' + escapeHtml(item.title || 'Tanpa judul') + '</a></h3>' +
+        '<p>' + escapeHtml(textExcerpt(item.summary || item.narration, 180)) + '</p>' +
+        '<div class="category-article-meta"><time>' + escapeHtml(formatDate(item.published_at || item.created_at)) + '</time>' + shareMarkup(item, true) + '</div></div></article>';
+    }).join('');
+    return;
+  }
+  grid.className = 'article-grid';
   grid.innerHTML = selected.map((item) => `
     <article class="small-article">
       <a class="article-cover news-cover-link" href="/share/${encodeURIComponent(item.slug || item.id)}" aria-label="Baca ${escapeHtml(item.title || 'berita')}">${item.poster_url ? `<img src="${escapeHtml(item.poster_url)}" alt="" loading="lazy">` : `<span>${escapeHtml(item.category || 'BERITA')}</span><strong>${escapeHtml(item.source_type && item.source_type !== 'none' ? item.source_type.toUpperCase() : 'FIXWEB NEWS')}</strong>`}</a>
-      <div class="small-article-body">
-        <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
+      <div class="small-article-body"><span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
         <h3><a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a></h3>
-        <p>${escapeHtml(textExcerpt(item.summary || item.narration, 130))}</p>
-        ${shareMarkup(item, true)}
+        <p>${escapeHtml(textExcerpt(item.summary || item.narration, 130))}</p>${shareMarkup(item, true)}
       </div>
-    </article>
-  `).join('');
+    </article>`).join('');
+}
+
+function setupCategoryViewControls() {
+  const heading = $('.secondary-section .news-heading');
+  const grid = $('.article-grid');
+  if (!heading || !grid || heading.querySelector('.category-view-controls')) return;
+  const controls = document.createElement('div');
+  controls.className = 'category-view-controls';
+  controls.setAttribute('aria-label', 'Pilihan tampilan artikel');
+  controls.innerHTML = '<button type="button" data-view="list" aria-label="Tampilan daftar" title="Daftar">☷</button><button type="button" data-view="grid" aria-label="Tampilan grid" title="Grid">▦</button><button type="button" data-view="compact" aria-label="Tampilan ringkas" title="Ringkas">≡</button>';
+  heading.append(controls);
+  controls.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-view]');
+    if (!button) return;
+    grid.dataset.viewMode = button.dataset.view;
+    controls.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    if (state.news.length) renderSecondary(state.news, true);
+    controls.querySelector('[data-view="' + button.dataset.view + '"]')?.setAttribute('aria-pressed', 'true');
+  });
+  controls.querySelector('[data-view="list"]')?.setAttribute('aria-pressed', 'true');
 }
 
 async function loadNews() {
@@ -239,7 +277,7 @@ async function loadNews() {
       renderLatest(otherNews);
       renderSecondary(otherNews);
     } else if (categoryTitle) {
-      renderLatest(state.news);
+      setupCategoryViewControls();
       renderSecondary(state.news, true);
     } else {
       renderHeadline(state.news[0]);
