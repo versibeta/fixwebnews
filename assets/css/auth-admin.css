@@ -66,3 +66,14 @@
 .article-editor-toolbar .news-body-edit{display:inline-flex;align-items:center;gap:6px;background:#17263b;color:#fff;border:1px solid #17263b;border-radius:8px;padding:8px 12px;font:600 14px/1.3 sans-serif;cursor:pointer}
 .article-editor-toolbar .news-body-edit:hover{background:#263b57}
 .article-editor-toolbar .news-body-edit:focus-visible{outline:2px solid #0969da;outline-offset:3px}
+
+/* Override modal-wide label color on the white WWHF editor cards. */
+#editorModal .wwhf-editor-section .wwhf-editor-heading label {
+  color: #000 !important;
+  font-weight: 900 !important;
+  font-size: 16px;
+  opacity: 1;
+}
+#editorModal .wwhf-editor-section .wwhf-editor-heading > span {
+  color: #24292f;
+}
