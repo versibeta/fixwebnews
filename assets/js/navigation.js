@@ -59,9 +59,9 @@ function makeNode(row){
   const item=document.createElement('div');item.className='category-explorer-node';
   const line=document.createElement('div');line.className='category-explorer-row';
   if(hasChildren){
-    const open=document.createElement('button');open.type='button';open.className='category-folder-toggle';open.dataset.openCategory=row.id;open.setAttribute('aria-label',`Buka subkategori ${row.title}`);open.innerHTML=folderIcon();line.append(open);
-    if(row.show_in_navigation||canManageCategories){const link=document.createElement('a');link.className='category-explorer-label';link.href=categoryLink(row);link.textContent=row.title;line.append(link)}
-    const arrow=document.createElement('button');arrow.type='button';arrow.className='category-explorer-arrow';arrow.dataset.openCategory=row.id;arrow.setAttribute('aria-label',`Buka subkategori ${row.title}`);arrow.textContent='›';line.append(arrow);
+    const button=document.createElement('button');button.type='button';button.className='category-explorer-folder';button.dataset.openCategory=row.id;button.setAttribute('aria-label',`Buka ${row.title}`);
+    button.innerHTML=folderIcon();const title=document.createElement('span');title.className='category-explorer-title';title.textContent=row.title;button.append(title);
+    const arrow=document.createElement('span');arrow.className='category-explorer-arrow';arrow.textContent='›';button.append(arrow);line.append(button);
   }else if(row.show_in_navigation||canManageCategories){
     const link=document.createElement('a');link.className='category-explorer-file';link.href=categoryLink(row);link.innerHTML=fileIcon;const title=document.createElement('span');title.textContent=row.title;link.append(title);line.append(link);
   }
