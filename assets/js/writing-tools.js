@@ -10,7 +10,7 @@ export function attachWritingTools(field) {
     ['strike','S','Coret'],['heading','H2','Subjudul'],['subheading','H3','Subjudul kecil'],
     ['larger','A+','Teks lebih besar'],['smaller','A−','Teks lebih kecil'],
     ['bullet','• List','Daftar poin'],['number','1. List','Daftar nomor'],
-    ['quote','❝','Kutipan'],['link','Link','Sisipkan tautan'],['image','Gambar','Sisipkan gambar']
+    ['quote','❝','Kutipan'],['code','</>','Blok kode'],['link','Link','Sisipkan tautan'],['image','Gambar','Sisipkan gambar']
   ];
   for (const [key,label,tip] of tools) {
     const b=document.createElement('button'); b.type='button'; b.textContent=label;
@@ -37,6 +37,14 @@ export function attachWritingTools(field) {
       case 'heading': before='## ';sample='Subjudul';line=true;break;
       case 'subheading': before='### ';sample='Subjudul kecil';line=true;break;
       case 'quote': before='> ';sample='Kutipan narasumber';line=true;break;
+      case 'code': {
+        const language=prompt('Bahasa kode (contoh: markdown, html, css, javascript, json). Kosongkan jika teks biasa:','text');
+        if(language===null)return;
+        const lang=language.trim().toLowerCase().replace(/[^a-z0-9_+-]/g,'');
+        const fence=(selected.includes('```')?'\`\`\`\`':'\`\`\`');
+        before=fence+lang+'\\n';after='\\n'+fence;sample='Tulis kode di sini';line=true;
+        break;
+      }
       case 'bullet': before='- ';sample='Poin';line=true;break;
       case 'number': before='1. ';sample='Poin';line=true;break;
       case 'link': case 'image': {
