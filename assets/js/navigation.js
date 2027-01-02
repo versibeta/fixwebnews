@@ -6,15 +6,17 @@ async function loadCategoryMenu(){
  try{
  const rows=await readCategories(categoryClient);
  target.replaceChildren();
- for(const root of categoryTree(rows)){
-  const children=root.children.filter(x=>x.show_in_navigation);
-  if(!root.show_in_navigation&&!children.length)continue;
+ const render=(row,depth)=>{
+  const children=row.children.map(c=>render(c,depth+1)).filter(Boolean);
+  if(!row.show_in_navigation&&!children.length)return null;
   const group=document.createElement('div');group.className='category-nav-group';
-  const add=(row,cls)=>{const a=document.createElement('a');a.className=cls;a.href=categoryLink(row);a.textContent=row.title;group.append(a)};
-  if(root.show_in_navigation)add(root,'category-nav-title');
-  for(const child of children)add(child,'category-nav-child');
-  target.append(group);
- }
+  const link=document.createElement('a');link.className=depth?'category-nav-child':'category-nav-title';link.href=categoryLink(row);link.textContent=row.title;
+  if(row.show_in_navigation)group.append(link);
+  if(children.length){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent=row.show_in_navigation?'Subkategori':row.title;details.append(summary,...children);group.append(details);}
+  return group;
+ };
+ for(const root of categoryTree(rows)){const el=render(root,0);if(el)target.append(el);}
+
  }catch(e){console.warn('Kategori belum tersedia:',e.message);target.textContent='Kategori belum tersedia.'}
 }
 
