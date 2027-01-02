@@ -153,14 +153,14 @@ function renderHeadline(item, isSharePage = false) {
     const narration = String(item.narration || '').trim();
     const summary = item.summary || textExcerpt(narration, 220);
     const articleText = isSharePage
-      ? `<p class="article-summary article-subtitle">${escapeHtml(summary)}</p><div class="article-full-narration">${renderEditorial(item)}</div>`
-      : `<p class="article-summary">${escapeHtml(summary)}</p>
-         <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
+      ? `<p class="article-summary article-subtitle">${escapeHtml(summary)}</p>`
+      : `<p class="article-summary">${escapeHtml(summary)}</p>`;
     body.innerHTML = `
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h1>${isSharePage ? escapeHtml(item.title || 'Tanpa judul') : `<a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a>`}</h1>
       ${articleText}
       ${isStaff() ? '<div class="article-editor-toolbar"><button type="button" class="news-body-edit" aria-label="Edit artikel">✎ Edit artikel</button></div>' : ''}
+      ${isSharePage ? '<div class="article-full-narration">'+renderEditorial(item)+'</div>' : `<a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       ${isSharePage ? renderAuthorCredit(item) : ''}
       ${shareMarkup(item)}
@@ -177,7 +177,7 @@ function renderHeadline(item, isSharePage = false) {
       const original = editorialToMarkdown(item);
       const plain = String(item.narration || '').replace(/https?:\/\/[^\s)]+/g, '');
       const matches = brands.filter(([name, slug]) =>
-        new RegExp('\\\\b' + name + '\\\\b', 'i').test(plain) &&
+        new RegExp('\\b' + name + '\\b', 'i').test(plain) &&
         !original.includes('/icons/' + slug + '.svg'));
       if (matches.length) {
         const box = document.createElement('div');
@@ -191,7 +191,7 @@ function renderHeadline(item, isSharePage = false) {
           button.textContent = '＋ Sematkan logo ' + name;
           button.addEventListener('click', () => {
             const logo = 'https://cdn.jsdelivr.net/npm/simple-icons@13/icons/' + slug + '.svg';
-            const pattern = new RegExp('\\\\b' + name + '\\\\b', 'i');
+            const pattern = new RegExp('\\b' + name + '\\b', 'i');
             const proposed = original.replace(pattern, match => match + ' ![' + name + '](' + logo + ' "logo")');
             openNewsEditor(item, proposed);
           });
