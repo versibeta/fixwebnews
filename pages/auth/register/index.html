@@ -17,10 +17,11 @@
 <main class="auth-page">
 <section class="auth-card">
 <h1>Daftar sebagai Pengunjung</h1>
-<p class="auth-intro">Buat akun FixWebNews menggunakan Google atau alamat email pribadi Anda.</p>
+<p class="auth-intro">Buat akun FixWebNews menggunakan Google atau alamat email Anda lainnya.</p>
 <button class="auth-google" type="button" data-google-auth>Lanjutkan dengan Google</button>
-<div class="auth-divider">ATAU DAFTAR DENGAN EMAIL</div>
-<form class="auth-form" data-auth-form data-mode="register">
+<div class="auth-divider">ATAU DAFTAR DENGAN EMAIL LAIN</div>
+<button class="auth-google auth-email-toggle" type="button" data-email-toggle aria-expanded="false" aria-controls="visitor-email-form">Lanjutkan dengan Email lainnya</button>
+<form id="visitor-email-form" class="auth-form" data-auth-form data-mode="register" hidden>
 <div class="auth-field"><label for="username">Username</label><input id="username" name="username" type="text" minlength="3" maxlength="40" autocomplete="username" required placeholder="Nama pengguna"></div>
 <div class="auth-field"><label for="email">Alamat email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
 <div class="auth-field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></div>
