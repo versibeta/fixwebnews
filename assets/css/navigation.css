@@ -109,23 +109,3 @@ body.nav-open{overflow:hidden}
 .category-inline-actions button:disabled{opacity:.6;cursor:wait}
 .category-form-status{margin:0;color:#b42318;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:600px){.category-inline-form{padding:12px}.category-manage-tools button{min-width:32px;height:32px}.category-explorer-row{gap:3px}}
-
-
-/* Category title opens its article listing; folder control opens child categories. */
-.category-folder-toggle{
-  display:grid;place-items:center;flex:0 0 30px;width:30px;height:34px;
-  padding:0;border:0;border-radius:5px;background:transparent;color:#b8872d;cursor:pointer
-}
-.category-folder-toggle:hover{background:#f6f8fa}
-.category-explorer-label{
-  flex:1;min-width:0;padding:7px 4px;color:#24292f;
-  font:500 14px/1.4 var(--font-interface,Arial,sans-serif);
-  text-decoration:none;overflow-wrap:anywhere
-}
-.category-explorer-label:hover{color:#0969da;text-decoration:underline}
-.category-explorer-arrow{
-  display:grid;place-items:center;flex:0 0 28px;width:28px;height:32px;
-  margin-left:0;padding:0;border:0;border-radius:5px;background:transparent;
-  color:#8c959f;font-size:22px;line-height:1;cursor:pointer
-}
-.category-explorer-arrow:hover{background:#f6f8fa;color:#0969da}
