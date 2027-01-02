@@ -446,6 +446,28 @@ function openNewsEditor(item = null) {
   });
 }
 
+async function handleDashboardEditorLink() {
+  const params = new URLSearchParams(location.search);
+  const create = params.get('newArticle') === '1';
+  const editId = params.get('editArticle');
+  const mediaId = params.get('editMedia');
+  if (!create && !editId && !mediaId) return;
+  if (!isStaff()) {
+    alert('Akses editor langsung hanya tersedia untuk Admin dan Super User. Silakan gunakan jalur redaksi sesuai hak akses akun.');
+    return;
+  }
+  // Hapus parameter setelah dibaca agar refresh tidak membuka editor berulang kali.
+  history.replaceState({}, '', location.pathname + location.hash);
+  if (create) { openNewsEditor(); return; }
+  const { data, error } = await supabase.from('news').select('*').eq('id', editId || mediaId).maybeSingle();
+  if (error || !data) {
+    alert('Artikel atau media tidak dapat dibuka: ' + (error?.message || 'Data tidak ditemukan atau akses ditolak.'));
+    return;
+  }
+  if (mediaId) await openMediaEditor(data);
+  else openNewsEditor(data);
+}
+
 async function loadProfile() {
   const user = state.session?.user;
   if (!user) { state.profile = null; updateAccountUi(); if (state.news.length) await loadNews(); return; }
@@ -555,6 +577,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (names.length) CATEGORIES = [...new Set([...names, ...CATEGORIES])];
   } catch (e) { console.warn('Kategori belum tersedia:', e.message); }
   await Promise.all([initAuth(), loadNews()]);
+  await handleDashboardEditorLink();
   if (new URLSearchParams(location.search).get('panel') === 'redaksi' && isStaff()) {
     ensureAdminUi(); $('#fixweb-admin-panel').hidden = false; await refreshAdmin();
   }
