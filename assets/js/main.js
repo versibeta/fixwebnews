@@ -157,12 +157,12 @@ function renderHeadline(item, isSharePage = false) {
       : `<p class="article-summary">${escapeHtml(summary)}</p>
          <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
     body.innerHTML = `
+      ${isStaff() ? '<div class="article-editor-toolbar"><button type="button" class="news-body-edit" aria-label="Edit artikel">✎ Edit artikel</button></div>' : ''}
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h1>${isSharePage ? escapeHtml(item.title || 'Tanpa judul') : `<a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a>`}</h1>
       ${articleText}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
       ${isSharePage ? renderAuthorCredit(item) : ''}
-      ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
       ${isSharePage ? '<button type="button" class="article-back-top" aria-label="Kembali ke judul artikel" title="Kembali ke atas"><span aria-hidden="true">↑</span></button>' : ''}
     `;
