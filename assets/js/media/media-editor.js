@@ -344,10 +344,10 @@ export function openEditorModal({
               <button type="button" data-md="quote">❝</button>
               <button type="button" data-md="image">Gambar</button>
               <button type="button" data-md="link">Link</button>
-              <button type="button" id="editorTogglePreview">Pratinjau</button>
+              
             </div>
             <textarea id="editorBody" name="body" rows="12" required>${escapeHtmlFallback(initialValues.body || initialValues.narration || '')}</textarea>
-            <div id="editorWwhfFields" class="wwhf-editor" hidden></div>
+            <div id="editorWwhfFields" class="wwhf-editor" hidden></div><button type="button" id="editorTogglePreview" class="editor-preview-toggle">Pratinjau</button>
           </div>
           <div class="field-row">
             <label style="display:flex;align-items:center;gap:8px;">
@@ -385,7 +385,7 @@ export function openEditorModal({
   };
   const parseWwhf = value => {
     const result = Object.fromEntries(sectionNames.map(name=>[name,'']));
-    const re = /^##\\s*(WHAT|WHY|HOW|FIX)\\b[^\\n]*\\n?/gim;
+    const re = /^##\s*(WHAT|WHY|HOW|FIX)\b[^\n]*\n?/gim;
     const matches = [...String(value||'').matchAll(re)];
     if (!matches.length) return null;
     matches.forEach((match,index)=>{
@@ -395,7 +395,7 @@ export function openEditorModal({
     });
     return result;
   };
-  const serializeWwhf = () => sectionNames.map(name=>'## '+name+' — '+sectionHelp[name].hint+'\\n\\n'+(wwhfFields.querySelector('[data-wwhf="'+name+'"]')?.value||'').trim()).join('\\n\\n');
+  const serializeWwhf = () => sectionNames.map(name=>'## '+name+' — '+sectionHelp[name].hint+'\n\n'+(wwhfFields.querySelector('[data-wwhf="'+name+'"]')?.value||'').trim()).join('\n\n');
   const initialBody=bodyInput?.value||'';
   const initialSections=parseWwhf(initialBody);
   if(formatSelect&&wwhfFields&&bodyInput){
