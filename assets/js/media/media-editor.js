@@ -341,6 +341,19 @@ export function openEditorModal({
             </select>
           </div>
           <div class="field-row">
+            <label for="editorContentSource">Sumber Konten</label>
+            <select id="editorContentSource"><option value="editor">Editor artikel</option><option value="html">HTML langsung</option><option value="url">URL halaman HTML</option></select>
+          </div>
+          <div class="field-row" id="editorHtmlFields" hidden>
+            <label for="editorHtml">Kode HTML</label>
+            <textarea id="editorHtml" rows="12" spellcheck="false" placeholder="Tempel kode HTML di sini">${escapeHtmlFallback(initialValues.content_html || '')}</textarea>
+          </div>
+          <div class="field-row" id="editorUrlFields" hidden>
+            <label for="editorContentUrl">URL halaman HTML</label>
+            <input id="editorContentUrl" type="url" placeholder="https://news.fixweb.id/project/..." value="${escapeHtmlFallback(initialValues.content_url || '')}" />
+            <small>Gunakan halaman HTML pada domain FixWebNews di folder /project/.</small>
+          </div>
+          <div class="field-row" id="editorBodyFields">
             <label for="editorBody">Isi Berita</label>
             <div class="markdown-tools" id="editorStandardTools" aria-label="Format Markdown">
               <button type="button" data-md="bold"><b>B</b></button>
@@ -376,6 +389,28 @@ export function openEditorModal({
     <div id="editorMediaPreview" class="media-preview-box">${buildMediaPreviewHtml(detectedInfo)}</div>
   `;
 
+  const sourceSelect = fieldsEl.querySelector('#editorContentSource');
+  const htmlFields = fieldsEl.querySelector('#editorHtmlFields');
+  const urlFields = fieldsEl.querySelector('#editorUrlFields');
+  const bodyFields = fieldsEl.querySelector('#editorBodyFields');
+  const htmlInput = fieldsEl.querySelector('#editorHtml');
+  const contentUrl = fieldsEl.querySelector('#editorContentUrl');
+  const syncSource = () => {
+    const mode = sourceSelect?.value || 'editor';
+    if (htmlFields) htmlFields.hidden = mode !== 'html';
+    if (urlFields) urlFields.hidden = mode !== 'url';
+    if (bodyFields) bodyFields.hidden = mode !== 'editor';
+    if (htmlInput) { htmlInput.disabled = mode !== 'html'; htmlInput.required = mode === 'html'; }
+    if (contentUrl) { contentUrl.disabled = mode !== 'url'; contentUrl.required = mode === 'url'; }
+    const body = fieldsEl.querySelector('#editorBody');
+    if (body) { body.disabled = mode !== 'editor'; body.required = mode === 'editor' && fieldsEl.querySelector('#editorFormat')?.value !== 'wwhf'; }
+    fieldsEl.querySelectorAll('[data-wwhf]').forEach(x => { x.disabled = mode !== 'editor'; });
+  };
+  if (sourceSelect) {
+    sourceSelect.value = ['html','url'].includes(initialValues.content_source) ? initialValues.content_source : 'editor';
+    sourceSelect.addEventListener('change', syncSource);
+    syncSource();
+  }
   const bodyInput = fieldsEl.querySelector('#editorBody');
   const previewToggle = fieldsEl.querySelector('#editorTogglePreview');
   const formatSelect = fieldsEl.querySelector('#editorFormat');
@@ -639,6 +674,15 @@ export function openEditorModal({
           source_type: mediaUrl ? info.source_type : 'none',
         };
 
+    values.content_source = sourceSelect?.value || 'editor';
+    values.content_html = values.content_source === 'html' ? (htmlInput?.value || '') : null;
+    values.content_url = values.content_source === 'url' ? String(contentUrl?.value || '').trim() : null;
+    if (values.content_source === 'url') {
+      try {
+        const u = new URL(values.content_url);
+        if (u.origin !== location.origin || !u.pathname.startsWith('/project/') || !u.pathname.toLowerCase().endsWith('.html')) throw new Error();
+      } catch { alert('Gunakan URL HTML pada domain ini di folder /project/.'); return; }
+    }
     values.poster_url = String(fieldsEl.querySelector('#editorPosterUrl')?.value || '').trim();
     if (typeof onSubmit === 'function') {
       await onSubmit(values);
