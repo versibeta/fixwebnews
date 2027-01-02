@@ -1,4 +1,10 @@
-.news-discussion{margin:1.5rem 0;border-top:1px solid #aaa;padding-top:1rem;color:inherit}
+.news-discussion{margin:0;color:inherit}
+.news-discussion:has(.discussion-content[hidden]){display:none}
+.discussion-action-slot{display:inline-flex;align-items:center}
+.discussion-action-slot .discussion-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:7px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.discussion-action-slot .discussion-toggle svg{width:22px;height:22px}
+.discussion-action-slot .discussion-toggle:hover,.discussion-action-slot .discussion-toggle[aria-expanded=true]{background:#8882}
+.news-discussion .discussion-content{border-top:1px solid #aaa6;padding-top:1rem;margin-top:1rem}
 .news-discussion button{cursor:pointer;font:inherit}
 .discussion-toggle{display:inline-flex;align-items:center;gap:.5rem;border:1px solid currentColor;border-radius:20px;padding:.45rem .9rem;background:transparent;color:inherit}
 .discussion-content{margin-top:1rem}.discussion-content[hidden]{display:none}
