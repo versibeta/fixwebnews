@@ -128,3 +128,39 @@
 .news-share-actions.is-compact a,
 .news-share-actions.is-compact button { min-height: 30px; padding: 5px 8px; font-size: 12px; }
 .news-share-actions span[aria-hidden="true"] { font-size: 15px; line-height: 1; }
+
+/* Monochrome news sharing icons */
+.news-share-actions .news-share-whatsapp,
+.news-share-actions .news-share-copy {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 8px;
+  border: 1px solid #d0d0d0;
+  border-radius: 7px;
+  background: #fff;
+  color: #171717;
+}
+.news-share-actions .news-share-whatsapp:hover,
+.news-share-actions .news-share-copy:hover {
+  background: #f0f0f0;
+  border-color: #777;
+  color: #000;
+}
+.news-share-actions svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  flex: none;
+}
+.news-share-actions .share-icon-check { display: none; }
+.news-share-actions .is-copied .share-icon-link { display: none; }
+.news-share-actions .is-copied .share-icon-check { display: block; }
+.news-share-actions.is-compact .news-share-whatsapp,
+.news-share-actions.is-compact .news-share-copy {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 6px;
+}
+.news-share-actions.is-compact svg { width: 18px; height: 18px; }
