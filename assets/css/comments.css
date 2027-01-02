@@ -1,0 +1,16 @@
+.news-discussion{margin:1.5rem 0;border-top:1px solid #aaa;padding-top:1rem;color:inherit}
+.news-discussion button{cursor:pointer;font:inherit}
+.discussion-toggle{display:inline-flex;align-items:center;gap:.5rem;border:1px solid currentColor;border-radius:20px;padding:.45rem .9rem;background:transparent;color:inherit}
+.discussion-content{margin-top:1rem}.discussion-content[hidden]{display:none}
+.discussion-content h2{font-size:1.2rem;margin:.5rem 0}
+.discussion-form{display:grid;gap:.5rem;margin:1rem 0}
+.discussion-form textarea{box-sizing:border-box;width:100%;resize:vertical;padding:.7rem;border:1px solid #aaa;border-radius:8px;font:inherit;color:inherit;background:transparent}
+.discussion-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+.discussion-actions button,.discussion-content [data-action=login]{border:0;background:transparent;color:inherit;text-decoration:underline;padding:.25rem 0}
+.discussion-thread{border-top:1px solid #aaa6;padding:.8rem 0}
+.discussion-meta{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.discussion-meta small{opacity:.7}
+.discussion-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}
+.discussion-replies{margin-left:1.2rem;border-left:2px solid #aaa6;padding-left:.8rem}
+.discussion-replies:empty,.discussion-message:empty{display:none}
+.discussion-message{color:#b45309}
