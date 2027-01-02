@@ -155,7 +155,7 @@ function renderHeadline(item, isSharePage = false) {
     const narration = String(item.narration || '').trim();
     const summary = item.summary || textExcerpt(narration, 220);
     const articleText = isSharePage
-      ? `<div class="article-full-narration">${renderEditorial(item)}</div>`
+      ? `<p class="article-summary article-subtitle">${escapeHtml(summary)}</p><div class="article-full-narration">${renderEditorial(item)}</div>`
       : `<p class="article-summary">${escapeHtml(summary)}</p>
          <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
     body.innerHTML = `
