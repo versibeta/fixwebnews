@@ -1014,8 +1014,11 @@
   align-items: flex-start;
 }
 .secondary-section .home-view-list .article-cover {
-  flex: 0 0 30%;
-  width: 30%;
+  flex: 0 0 148px;
+  width: 148px;
+  aspect-ratio: 16 / 10;
+  min-height: 0;
+  padding: 0;
 }
 .secondary-section .home-view-compact .article-cover {
   flex: 0 0 76px;
@@ -1025,5 +1028,9 @@
 .secondary-section .small-article-body { min-width: 0; }
 .category-view-controls { flex-wrap: wrap; }
 @media (max-width: 600px) {
-  .secondary-section .home-view-list .article-cover { flex-basis: 34%; width: 34%; }
+  .secondary-section .home-view-list .article-cover {
+    flex-basis: 112px;
+    width: 112px;
+    aspect-ratio: 16 / 10;
+  }
 }
