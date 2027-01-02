@@ -79,7 +79,7 @@ function renderEditorial(item) {
     const labels={WHAT:'Apa yang sedang terjadi?',WHY:'Mengapa hal tersebut terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
     const names=['WHAT','WHY','HOW','FIX'];
     const tabs=names.map((name,index)=>'<button type="button" role="tab" aria-selected="'+(index===0?'true':'false')+'" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-tab="'+name+'">'+name.charAt(0)+name.slice(1).toLowerCase()+'</button>').join('');
-    const panels=names.map((name,index)=>'<section class="editorial-panel" role="tabpanel" data-editorial-panel="'+name+'"'+(index===0?'':' hidden')+'><h2>'+name.charAt(0)+name.slice(1).toLowerCase()+'</h2>'+(sections[name].trim()?renderNarration(sections[name]):'<p class="editorial-empty">Bagian ini belum diisi.</p>')+'</section>').join('');
+    const panels=names.map((name,index)=>'<section class="editorial-panel" role="tabpanel" data-editorial-panel="'+name+'"'+(index===0?'':' hidden')+'><h2>'+name.charAt(0)+name.slice(1).toLowerCase()+' <span class="editorial-panel-hint">— '+labels[name]+'</span></h2>'+(sections[name].trim()?renderNarration(sections[name]):'<p class="editorial-empty">Bagian ini belum diisi.</p>')+'</section>').join('');
     return '<nav class="editorial-tabs" role="tablist" aria-label="Bagian artikel">'+tabs+'</nav><div class="editorial-tab-content">'+panels+'</div>';
   }
   const blocks = item.editorial_blocks;
