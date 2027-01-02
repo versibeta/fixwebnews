@@ -81,3 +81,31 @@ body.nav-open{overflow:hidden}
  .nav-overlay{inset:58px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.primary-navigation,.nav-overlay{transition:none}}
+
+
+/* Inline category management — visible only to authorized administrators */
+.category-explorer-back:disabled{visibility:hidden}
+.category-manage-tools{display:flex;align-items:center;gap:3px;flex:0 0 auto;margin-left:auto}
+.category-manage-tools button,.category-add-root{
+  display:grid;place-items:center;min-width:30px;height:30px;padding:0 7px;
+  border:1px solid #d0d7de;border-radius:5px;background:#fff;color:#57606a;
+  font:600 17px/1 Arial,sans-serif;cursor:pointer
+}
+.category-manage-tools button:hover,.category-add-root:hover{background:#f6f8fa;border-color:#8c959f;color:#0969da}
+.category-add-root{display:inline-flex;gap:6px;min-height:34px;margin:0 0 14px;font:600 13px/1.2 Arial,sans-serif}
+.category-inline-form{display:grid;gap:10px;margin:0 0 16px;padding:15px;border:1px solid #d0d7de;border-radius:7px;background:#f6f8fa}
+.category-inline-form-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.category-inline-form-head div{display:grid;gap:3px}
+.category-inline-form-head small{font-size:10px;letter-spacing:.1em;color:#6e7781;font-weight:700}
+.category-inline-form-head strong{font:700 17px Georgia,serif;color:#24292f}
+.category-form-cancel{width:30px;height:30px;border:1px solid #d0d7de;border-radius:5px;background:#fff;color:#57606a;font-size:20px;cursor:pointer}
+.category-inline-form>label{display:grid;gap:5px;color:#57606a;font-size:12px;font-weight:600}
+.category-inline-form input:not([type=checkbox]),.category-inline-form select,.category-inline-form textarea{width:100%;min-height:36px;padding:8px 9px;border:1px solid #d0d7de;border-radius:5px;background:#fff;color:#24292f;font:14px Arial,sans-serif}
+.category-inline-options{display:flex;flex-wrap:wrap;gap:12px}
+.category-inline-options label{display:flex;align-items:center;gap:5px;color:#57606a;font-size:12px}
+.category-inline-actions{display:flex;gap:8px;flex-wrap:wrap}
+.category-inline-actions button{min-height:36px;padding:7px 13px;border:1px solid #1f883d;border-radius:5px;background:#1f883d;color:#fff;font-weight:600;cursor:pointer}
+.category-inline-actions button.secondary{border-color:#d0d7de;background:#fff;color:#24292f}
+.category-inline-actions button:disabled{opacity:.6;cursor:wait}
+.category-form-status{margin:0;color:#b42318;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.category-inline-form{padding:12px}.category-manage-tools button{min-width:32px;height:32px}.category-explorer-row{gap:3px}}
