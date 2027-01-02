@@ -38,11 +38,12 @@ function shareMarkup(item, compact = false) {
   const shareText = `${item.title || 'Topik Utama FixWebNews'}\n\n${teaser}\n\nBaca selengkapnya di FixWebNews:\n${shareUrl}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   return `<div class="news-share-actions${compact ? ' is-compact' : ''}">
-    <a class="news-share-whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Bagikan berita ke WhatsApp">
-      <span aria-hidden="true">↗</span><span>WhatsApp</span>
+    <a class="news-share-whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Bagikan berita ke WhatsApp" title="Bagikan ke WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4Z"/><path d="M9 8.1c-.3-.1-.6 0-.8.3-.5.6-.5 1.3-.2 2.1 1 2.5 2.9 4.4 5.4 5.4.8.3 1.5.3 2.1-.2.3-.2.4-.5.3-.8l-.4-1.1-1.9-.9-.8.8c-1.2-.5-2.1-1.4-2.6-2.6l.8-.8-.9-1.9Z"/></svg>
     </a>
-    <button class="news-share-copy" type="button" data-copy-share="${escapeHtml(shareUrl)}" aria-label="Salin tautan berita">
-      <span aria-hidden="true">⧉</span><span>Salin tautan</span>
+    <button class="news-share-copy" type="button" data-copy-share="${escapeHtml(shareUrl)}" aria-label="Salin tautan berita" title="Salin tautan">
+      <svg class="share-icon-link" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>
+      <svg class="share-icon-check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
     </button>
   </div>`;
 }
@@ -667,12 +668,14 @@ document.addEventListener('click', async (event) => {
   const url = copyButton.dataset.copyShare;
   try {
     await navigator.clipboard.writeText(url);
-    const label = copyButton.querySelector('span:last-child');
-    if (label) {
-      const previous = label.textContent;
-      label.textContent = 'Tersalin';
-      window.setTimeout(() => { label.textContent = previous; }, 1800);
-    }
+    copyButton.classList.add('is-copied');
+    copyButton.setAttribute('aria-label', 'Tautan tersalin');
+    copyButton.title = 'Tersalin';
+    window.setTimeout(() => {
+      copyButton.classList.remove('is-copied');
+      copyButton.setAttribute('aria-label', 'Salin tautan berita');
+      copyButton.title = 'Salin tautan';
+    }, 1800);
   } catch {
     window.prompt('Salin tautan berita ini:', url);
   }
