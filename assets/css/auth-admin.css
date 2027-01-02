@@ -44,3 +44,16 @@
 .markdown-tools { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
 .markdown-preview { padding:12px; border:1px solid #94a3b8; min-height:120px; }
 [hidden] { display:none !important; }
+
+/* WWHF structured editor and contextual help */
+.wwhf-editor{display:grid;gap:14px;margin-top:12px}
+.wwhf-editor-section{border:1px solid #d0d7de;border-radius:10px;padding:13px;background:#fff}
+.wwhf-editor-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.wwhf-editor-heading label{font-weight:750;letter-spacing:.04em}
+.wwhf-editor-heading>span{color:#6e7781;font-size:12px}
+.wwhf-help-trigger{width:25px;height:25px;border:1px solid #8c959f;border-radius:50%;background:transparent;color:inherit;font-weight:700;line-height:1;cursor:pointer}
+.wwhf-help-trigger[aria-expanded=true]{background:#0969da;color:#fff;border-color:#0969da}
+.wwhf-help-popover{margin:0 0 10px;padding:12px 14px;border:1px solid #d0d7de;border-radius:8px;background:#f6f8fa;font-size:13px}
+.wwhf-help-popover ul{margin:7px 0 0;padding-left:20px}
+.wwhf-editor-section textarea{display:block;width:100%;min-height:105px;padding:11px;border:1px solid #d0d7de;border-radius:7px;font:inherit;resize:vertical}
+.editor-preview-toggle{margin-top:10px;padding:8px 13px;border:1px solid #d0d7de;border-radius:7px;background:#fff;color:inherit;cursor:pointer}
