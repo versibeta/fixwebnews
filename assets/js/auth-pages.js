@@ -10,6 +10,16 @@ const form = document.querySelector('[data-auth-form]');
 const status = document.querySelector('[data-auth-status]');
 const submit = form?.querySelector('[type="submit"]');
 
+const emailToggle = document.querySelector('[data-email-toggle]');
+emailToggle?.addEventListener('click', () => {
+  if (!form) return;
+  const willShow = form.hidden;
+  form.hidden = !willShow;
+  emailToggle.setAttribute('aria-expanded', String(willShow));
+  emailToggle.textContent = willShow ? 'Tutup formulir email' : 'Lanjutkan dengan Email lainnya';
+  if (willShow) form.querySelector('input')?.focus();
+});
+
 function showStatus(message, type = 'success') {
   if (!status) return;
   status.textContent = message;
