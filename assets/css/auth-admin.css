@@ -94,3 +94,9 @@
 .writing-count{display:block;text-align:right;color:#57606a;font-size:11px;margin:3px 0}
 .editorial-larger{font-size:1.2em}
 @media(max-width:600px){.writing-tools button{min-height:38px;min-width:36px}}
+
+
+/* Published Markdown code examples: source is displayed literally, never executed. */
+.editorial-code-block{display:block;max-width:100%;overflow-x:auto;margin:1.1em 0;padding:14px 16px;border:1px solid #30363d;border-radius:9px;background:#0d1117;color:#e6edf3;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.editorial-code-block code{font:inherit;color:inherit;white-space:pre}
+.writing-tools [data-tool=code]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700}
