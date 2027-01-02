@@ -42,7 +42,7 @@ export function attachWritingTools(field) {
         if(language===null)return;
         const lang=language.trim().toLowerCase().replace(/[^a-z0-9_+-]/g,'');
         const fence=(selected.includes('```')?'\`\`\`\`':'\`\`\`');
-        before=fence+lang+'\\n';after='\\n'+fence;sample='Tulis kode di sini';line=true;
+        before=fence+lang+'\n';after='\n'+fence;sample='Tulis kode di sini';line=true;
         break;
       }
       case 'bullet': before='- ';sample='Poin';line=true;break;
