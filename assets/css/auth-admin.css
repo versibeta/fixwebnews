@@ -82,3 +82,15 @@
 .brand-logo-suggestions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 16px;padding:10px;border:1px solid #d0d7de;border-radius:8px;background:#f6f8fa;color:#24292f;font:14px/1.4 sans-serif}
 .brand-logo-suggestions button{cursor:pointer;border:1px solid #8c959f;border-radius:6px;padding:6px 9px;background:#fff;color:#17263b;font:600 13px/1.3 sans-serif}
 .editorial-inline-logo{display:inline-block!important;width:1.25em!important;height:1.25em!important;max-width:1.25em!important;object-fit:contain;vertical-align:middle;margin:0 .15em}
+
+/* Shared article writing toolbar */
+.writing-tools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;padding:7px;border:1px solid #d0d7de;border-radius:7px;background:#f6f8fa}
+.writing-tools button{min-width:32px;min-height:34px;padding:4px 8px;border:1px solid #d0d7de;border-radius:5px;background:#fff;color:#24292f;cursor:pointer;font:inherit}
+.writing-tools button:hover,.writing-tools button:focus-visible{border-color:#0969da;background:#ddf4ff}
+.writing-tools [data-tool=bold]{font-weight:800}
+.writing-tools [data-tool=italic]{font-style:italic}
+.writing-tools [data-tool=underline]{text-decoration:underline}
+.writing-tools [data-tool=strike]{text-decoration:line-through}
+.writing-count{display:block;text-align:right;color:#57606a;font-size:11px;margin:3px 0}
+.editorial-larger{font-size:1.2em}
+@media(max-width:600px){.writing-tools button{min-height:38px;min-width:36px}}
