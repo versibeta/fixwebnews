@@ -329,8 +329,15 @@ export function openEditorModal({
             <input id="editorAuthor" name="author_name" type="text" value="${escapeHtmlFallback(initialValues.author_name || '')}" />
           </div>
           <div class="field-row">
+            <label for="editorFormat">Format Editorial</label>
+            <select id="editorFormat" name="editorial_format">
+              <option value="standard">Standar — artikel bebas</option>
+              <option value="wwhf">What · Why · How · Fix</option>
+            </select>
+          </div>
+          <div class="field-row">
             <label for="editorBody">Isi Berita</label>
-            <div class="markdown-tools" aria-label="Format Markdown">
+            <div class="markdown-tools" id="editorStandardTools" aria-label="Format Markdown">
               <button type="button" data-md="bold"><b>B</b></button>
               <button type="button" data-md="italic"><i>I</i></button>
               <button type="button" data-md="heading">H2</button>
@@ -340,6 +347,7 @@ export function openEditorModal({
               <button type="button" id="editorTogglePreview">Pratinjau</button>
             </div>
             <textarea id="editorBody" name="body" rows="12" required>${escapeHtmlFallback(initialValues.body || initialValues.narration || '')}</textarea>
+            <div id="editorWwhfFields" class="wwhf-editor" hidden></div>
           </div>
           <div class="field-row">
             <label style="display:flex;align-items:center;gap:8px;">
@@ -365,6 +373,57 @@ export function openEditorModal({
 
   const bodyInput = fieldsEl.querySelector('#editorBody');
   const previewToggle = fieldsEl.querySelector('#editorTogglePreview');
+  const formatSelect = fieldsEl.querySelector('#editorFormat');
+  const standardTools = fieldsEl.querySelector('#editorStandardTools');
+  const wwhfFields = fieldsEl.querySelector('#editorWwhfFields');
+  const sectionNames = ['WHAT','WHY','HOW','FIX'];
+  const sectionHelp = {
+    WHAT:{hint:'Apa yang terjadi?',desc:'Jelaskan fakta, peristiwa, atau persoalan utama.',tips:['Apa yang sebenarnya terjadi?','Siapa atau apa yang terlibat?','Di mana dan kapan?','Data atau fakta apa yang mendukung?']},
+    WHY:{hint:'Mengapa hal tersebut terjadi?',desc:'Uraikan alasan, latar belakang, dan faktor penyebab.',tips:['Mengapa persoalan muncul?','Apa latar belakangnya?','Faktor apa yang memengaruhi?','Apa sumber pendukungnya?']},
+    HOW:{hint:'Bagaimana prosesnya?',desc:'Terangkan proses, mekanisme, pihak yang terlibat, dan dampaknya.',tips:['Bagaimana proses berlangsung?','Siapa yang terlibat?','Apa dampaknya?','Apa bukti atau hasil pengamatannya?']},
+    FIX:{hint:'Apa yang dapat diperbaiki?',desc:'Sampaikan solusi, alternatif, atau langkah perbaikan yang realistis.',tips:['Apa yang dapat dilakukan?','Siapa yang dapat berperan?','Bagaimana pelaksanaannya?','Apa manfaat yang diharapkan?']}
+  };
+  const parseWwhf = value => {
+    const result = Object.fromEntries(sectionNames.map(name=>[name,'']));
+    const re = /^##\\s*(WHAT|WHY|HOW|FIX)\\b[^\\n]*\\n?/gim;
+    const matches = [...String(value||'').matchAll(re)];
+    if (!matches.length) return null;
+    matches.forEach((match,index)=>{
+      const name=match[1].toUpperCase(), start=match.index+match[0].length;
+      const end=index+1<matches.length?matches[index+1].index:String(value||'').length;
+      result[name]=String(value||'').slice(start,end).trim();
+    });
+    return result;
+  };
+  const serializeWwhf = () => sectionNames.map(name=>'## '+name+' — '+sectionHelp[name].hint+'\\n\\n'+(wwhfFields.querySelector('[data-wwhf="'+name+'"]')?.value||'').trim()).join('\\n\\n');
+  const initialBody=bodyInput?.value||'';
+  const initialSections=parseWwhf(initialBody);
+  if(formatSelect&&wwhfFields&&bodyInput){
+    wwhfFields.innerHTML=sectionNames.map(name=>{
+      const h=sectionHelp[name];
+      return '<section class="wwhf-editor-section"><div class="wwhf-editor-heading"><label for="wwhf-'+name+'">'+name+'</label><button type="button" class="wwhf-help-trigger" data-wwhf-help="'+name+'" aria-expanded="false" aria-label="Panduan '+name+'">?</button><span>'+h.hint+'</span></div><div class="wwhf-help-popover" data-wwhf-popover="'+name+'" hidden><strong>'+h.desc+'</strong><ul>'+h.tips.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><textarea id="wwhf-'+name+'" data-wwhf="'+name+'" rows="5" placeholder="Tuliskan bagian '+name+'...">'+escapeHtmlFallback(initialSections?.[name]||'')+'</textarea></section>';
+    }).join('');
+    formatSelect.value=initialSections?'wwhf':'standard';
+    const syncMode=()=>{
+      const structured=formatSelect.value==='wwhf';
+      bodyInput.hidden=structured;
+      wwhfFields.hidden=!structured;
+      standardTools.hidden=structured;
+      if(structured)bodyInput.value=serializeWwhf();
+    };
+    formatSelect.addEventListener('change',syncMode);
+    wwhfFields.addEventListener('input',()=>{bodyInput.value=serializeWwhf()});
+    wwhfFields.addEventListener('click',event=>{
+      const trigger=event.target.closest('[data-wwhf-help]');
+      if(!trigger)return;
+      const name=trigger.dataset.wwhfHelp,pop=wwhfFields.querySelector('[data-wwhf-popover="'+name+'"]');
+      const opening=pop.hidden;
+      wwhfFields.querySelectorAll('.wwhf-help-popover').forEach(x=>x.hidden=true);
+      wwhfFields.querySelectorAll('[data-wwhf-help]').forEach(x=>x.setAttribute('aria-expanded','false'));
+      pop.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
+    });
+    syncMode();
+  }
   let markdownPreview = null;
   if (bodyInput) {
     markdownPreview = document.createElement('div');
@@ -372,11 +431,22 @@ export function openEditorModal({
     markdownPreview.hidden = true;
     bodyInput.after(markdownPreview);
     previewToggle?.addEventListener('click', async () => {
+      if (formatSelect?.value==='wwhf') bodyInput.value=serializeWwhf();
       if (markdownPreview.hidden) {
         const { renderMarkdown } = await import('../editorial-markdown.js');
         markdownPreview.innerHTML = renderMarkdown(bodyInput.value);
-        markdownPreview.hidden = false; bodyInput.hidden = true; previewToggle.textContent = 'Tulis';
-      } else { markdownPreview.hidden = true; bodyInput.hidden = false; previewToggle.textContent = 'Pratinjau'; }
+        markdownPreview.hidden = false; bodyInput.hidden = true;
+        if(wwhfFields)wwhfFields.hidden=true;
+        if(standardTools)standardTools.hidden=true;
+        previewToggle.textContent = 'Tulis';
+      } else {
+        markdownPreview.hidden = true;
+        const structured=formatSelect?.value==='wwhf';
+        bodyInput.hidden=structured;
+        if(wwhfFields)wwhfFields.hidden=!structured;
+        if(standardTools)standardTools.hidden=structured;
+        previewToggle.textContent = 'Pratinjau';
+      }
     });
     fieldsEl.querySelectorAll('[data-md]').forEach(btn => btn.addEventListener('click', () => {
       if (bodyInput.hidden) { previewToggle.click(); return; }
@@ -547,7 +617,8 @@ export function openEditorModal({
           category: fieldsEl.querySelector('#editorCategory')?.value || currentCat,
           status: fieldsEl.querySelector('#editorStatus')?.value || currentStatus,
           author_name: fieldsEl.querySelector('#editorAuthor')?.value || '',
-          body: fieldsEl.querySelector('#editorBody')?.value || '',
+          body: formatSelect?.value==='wwhf' ? serializeWwhf() : (fieldsEl.querySelector('#editorBody')?.value || ''),
+          editorial_format: formatSelect?.value || 'standard',
           is_pinned: Boolean(fieldsEl.querySelector('#editorPinned')?.checked),
           media_url: mediaUrl,
           source_type: mediaUrl ? info.source_type : 'none',
