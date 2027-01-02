@@ -867,6 +867,7 @@
 .news-home.is-category-page .latest-posts,
 .news-home.is-category-page .trending-archive,
 .news-home.is-category-page .headline-article,
+.news-home.is-category-page .main-content > .news-heading,
 .news-home.is-category-page .explore-section { display:none !important; }
 .news-home.is-category-page .main-content { grid-column:1 / -1; grid-row:1; }
 .news-home.is-category-page .article-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
