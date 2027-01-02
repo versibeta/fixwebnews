@@ -1034,3 +1034,6 @@
     aspect-ratio: 16 / 10;
   }
 }
+
+/* Hide the compact view option; keep List and Grid controls. */
+.category-view-controls button[data-view="compact"] { display: none !important; }
