@@ -109,3 +109,11 @@ body.nav-open{overflow:hidden}
 .category-inline-actions button:disabled{opacity:.6;cursor:wait}
 .category-form-status{margin:0;color:#b42318;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:600px){.category-inline-form{padding:12px}.category-manage-tools button{min-width:32px;height:32px}.category-explorer-row{gap:3px}}
+
+/* Align the navigation directly below the fixed header, including on phones. */
+.primary-navigation { top: var(--navigation-header-height, 64px); }
+.nav-overlay { inset: var(--navigation-header-height, 64px) 0 0; }
+@media(max-width:600px){
+  .primary-navigation { top: var(--navigation-header-height, 56px); }
+  .nav-overlay { inset: var(--navigation-header-height, 56px) 0 0; }
+}
