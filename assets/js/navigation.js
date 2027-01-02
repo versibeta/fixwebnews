@@ -3,213 +3,123 @@ import {readCategories,categoryTree,categoryLink} from './categories.js';
 
 const categoryClient=createClient(
   'https://ftptfbgedkmxalaarfak.supabase.co',
-  'sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg'
+  'sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg',
+  {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
-const folderIcon = (open=false) => `
-  <svg class="category-icon folder-icon" viewBox="0 0 24 24" aria-hidden="true">
-    ${open
-      ? '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3.5 10h17l-2 8H5z"/>'
-      : '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>'}
-  </svg>`;
+const folderIcon = () => `<svg class="category-icon folder-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>`;
+const fileIcon = `<svg class="category-icon file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let categoryRows=[],frameStack=[],navigationElement=null,menuToggle=null,overlay=null;
+let canManageCategories=false,editingId=null;
 
-const fileIcon = `
-  <svg class="category-icon file-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/>
-  </svg>`;
+function findCategory(rows,id){
+  for(const row of rows){if(String(row.id)===String(id))return row;const found=findCategory(row.children||[],id);if(found)return found;}
+  return null;
+}
+function slugify(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 
-let categoryRows=[];
-let frameStack=[];
-let navigationElement=null;
-let menuToggle=null;
-let overlay=null;
+function renderCategoryForm(row=null,parentId=null){
+  editingId=row?.id||null;
+  const form=document.createElement('form');form.className='category-inline-form';
+  const parentOptions=categoryRows.filter(r=>String(r.id)!==String(row?.id||'')).map(r=>r);
+  const flat=[];const walk=(items,depth=0)=>items.forEach(r=>{flat.push({r,depth});walk(r.children||[],depth+1)});walk(categoryTree(categoryRows,false));
+  const options=flat.filter(x=>x.r.id!==row?.id).map(x=>'<option value="'+esc(x.r.id)+'">'+('— '.repeat(x.depth))+esc(x.r.title)+'</option>').join('');
+  form.innerHTML=`<div class="category-inline-form-head"><div><small>${row?'UBAH KATEGORI':'PENGELOLAAN KATEGORI'}</small><strong>${row?'Edit kategori':'Tambah kategori'}</strong></div><button type="button" class="category-form-cancel" aria-label="Tutup form">×</button></div>
+    <label>Nama kategori<input name="title" maxlength="100" required value="${esc(row?.title||'')}" placeholder="Nama kategori"></label>
+    <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(row?.slug||'')}" placeholder="nama-kategori"></label>
+    <label>Induk kategori<select name="parent"><option value="">Kategori utama</option>${options}</select></label>
+    <label>Deskripsi<textarea name="description" rows="2" placeholder="Keterangan singkat">${esc(row?.description||'')}</textarea></label>
+    <label>Urutan<input name="sort_order" type="number" value="${Number(row?.sort_order||0)}"></label>
+    <div class="category-inline-options"><label><input type="checkbox" name="active" ${row?.active!==false?'checked':''}> Aktif</label><label><input type="checkbox" name="nav" ${row?.show_in_navigation!==false?'checked':''}> Navigasi</label><label><input type="checkbox" name="home" ${row?.show_on_home!==false?'checked':''}> Beranda</label></div>
+    <div class="category-inline-actions"><button type="submit">Simpan kategori</button><button type="button" class="category-form-cancel secondary">Batal</button></div><p class="category-form-status" role="status"></p>`;
+  form.elements.parent.value=parentId??row?.parent_id??'';
+  const title=form.elements.title,slug=form.elements.slug;let slugEdited=Boolean(row);
+  title.addEventListener('input',()=>{if(!slugEdited)slug.value=slugify(title.value)});
+  slug.addEventListener('input',()=>{slugEdited=true});
+  form.querySelectorAll('.category-form-cancel').forEach(b=>b.addEventListener('click',()=>form.remove()));
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();const submit=form.querySelector('[type=submit]'),status=form.querySelector('.category-form-status');
+    submit.disabled=true;status.textContent='Menyimpan…';
+    const payload={title:title.value.trim(),slug:slug.value.trim(),parent_id:form.elements.parent.value||null,description:form.elements.description.value.trim(),sort_order:Number(form.elements.sort_order.value||0),active:form.elements.active.checked,show_in_navigation:form.elements.nav.checked,show_on_home:form.elements.home.checked};
+    try{
+      const query=editingId?categoryClient.from('categories').update(payload).eq('id',editingId):categoryClient.from('categories').insert(payload);
+      const {data,error}=await query.select('id');if(error)throw error;if(!data?.length)throw new Error('Tidak ada data tersimpan. Periksa izin akun dan RLS.');
+      const savedId=data[0].id;await loadCategoryRows();
+      const saved=findCategory(categoryTree(categoryRows,false),savedId);
+      frameStack=[];let chain=[];let p=saved;while(p?.parent_id){chain.unshift(p.parent_id);p=findCategory(categoryTree(categoryRows,false),p.parent_id)}frameStack=chain;
+      renderFrame();
+    }catch(error){status.textContent='Gagal menyimpan: '+error.message;submit.disabled=false;}
+  });
+  return form;
+}
 
-function makeNode(row,depth=0){
-  const children=row.children||[];
-  const hasChildren=children.length>0;
-  const item=document.createElement('div');
-  item.className='category-explorer-node';
-  item.style.setProperty('--node-depth',depth);
-
-  const line=document.createElement('div');
-  line.className='category-explorer-row';
-
+function makeNode(row){
+  const children=row.children||[],hasChildren=children.length>0;
+  const item=document.createElement('div');item.className='category-explorer-node';
+  const line=document.createElement('div');line.className='category-explorer-row';
   if(hasChildren){
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='category-explorer-folder';
-    button.dataset.openCategory=row.id;
-    button.setAttribute('aria-label',`Apri ${row.title}`);
-    button.innerHTML=folderIcon(false);
-    const title=document.createElement('span');
-    title.className='category-explorer-title';
-    title.textContent=row.title;
-    button.append(title);
-    const arrow=document.createElement('span');
-    arrow.className='category-explorer-arrow';
-    arrow.innerHTML='›';
-    button.append(arrow);
-    line.append(button);
-    item.append(line);
-
-
-  }else if(row.show_in_navigation){
-    const link=document.createElement('a');
-    link.className='category-explorer-file';
-    link.href=categoryLink(row);
-    link.innerHTML=fileIcon;
-    const title=document.createElement('span');
-    title.textContent=row.title;
-    link.append(title);
-    line.append(link);
-    item.append(line);
+    const button=document.createElement('button');button.type='button';button.className='category-explorer-folder';button.dataset.openCategory=row.id;button.setAttribute('aria-label',`Buka ${row.title}`);
+    button.innerHTML=folderIcon();const title=document.createElement('span');title.className='category-explorer-title';title.textContent=row.title;button.append(title);
+    const arrow=document.createElement('span');arrow.className='category-explorer-arrow';arrow.textContent='›';button.append(arrow);line.append(button);
+  }else if(row.show_in_navigation||canManageCategories){
+    const link=document.createElement('a');link.className='category-explorer-file';link.href=categoryLink(row);link.innerHTML=fileIcon;const title=document.createElement('span');title.textContent=row.title;link.append(title);line.append(link);
   }
-  return item;
+  if(canManageCategories){
+    const tools=document.createElement('span');tools.className='category-manage-tools';
+    const add=document.createElement('button');add.type='button';add.dataset.addChild=row.id;add.className='category-add-button';add.textContent='+';add.title='Tambah subkategori untuk '+row.title;add.setAttribute('aria-label',add.title);
+    const edit=document.createElement('button');edit.type='button';edit.dataset.editCategory=row.id;edit.className='category-edit-button';edit.textContent='✎';edit.title='Edit '+row.title;edit.setAttribute('aria-label',edit.title);
+    tools.append(add,edit);line.append(tools);
+  }
+  item.append(line);return item;
 }
 
 function renderFrame(){
-  if(!navigationElement)return;
-  const inner=navigationElement.querySelector('.navigation-inner');
-  if(!inner)return;
-  inner.replaceChildren();
-
-  const frame=document.createElement('section');
-  frame.className='category-explorer-frame';
-
-  const header=document.createElement('div');
-  header.className='category-explorer-header';
-
-  const current=frameStack[frameStack.length-1]||null;
-  if(current){
-    const back=document.createElement('button');
-    back.type='button';
-    back.className='category-explorer-back';
-    back.setAttribute('aria-label','Kembali ke kategori sebelumnya');
-    back.innerHTML='<span aria-hidden="true">←</span>';
-    back.addEventListener('click',()=>{frameStack.pop();renderFrame()});
-    header.append(back);
-  }else{
-    const spacer=document.createElement('span');
-    spacer.className='category-explorer-back-spacer';
-    header.append(spacer);
+  if(!navigationElement)return;const inner=navigationElement.querySelector('.navigation-inner');if(!inner)return;inner.replaceChildren();
+  const frame=document.createElement('section');frame.className='category-explorer-frame';
+  const current=frameStack.length?findCategory(categoryTree(categoryRows,false),frameStack[frameStack.length-1]):null;
+  const header=document.createElement('div');header.className='category-explorer-header';
+  const back=document.createElement('button');back.type='button';back.className='category-explorer-back';back.setAttribute('aria-label','Kembali');back.textContent='←';back.disabled=!current;back.addEventListener('click',()=>{frameStack.pop();renderFrame()});header.append(back);
+  const heading=document.createElement('div');heading.className='category-explorer-heading';heading.innerHTML='<small>KATEGORI</small>';const title=document.createElement('strong');title.textContent=current?.title||'Jelajahi kategori';heading.append(title);header.append(heading);
+  const close=document.createElement('button');close.type='button';close.className='category-explorer-close';close.setAttribute('aria-label','Tutup navigasi');close.textContent='×';close.addEventListener('click',closeNavigation);header.append(close);frame.append(header);
+  if(canManageCategories){
+    const addRoot=document.createElement('button');addRoot.type='button';addRoot.className='category-add-root';addRoot.textContent='+ Tambah kategori utama';addRoot.addEventListener('click',()=>{const old=frame.querySelector('.category-inline-form');old?.remove();frame.insertBefore(renderCategoryForm(),frame.querySelector('.category-frame-grid'))});frame.append(addRoot);
   }
-
-  const heading=document.createElement('div');
-  heading.className='category-explorer-heading';
-  heading.innerHTML='<small>KATEGORI</small>';
-  const title=document.createElement('strong');
-  title.textContent=current?current.title:'Jelajahi kategori';
-  heading.append(title);
-  header.append(heading);
-
-  const close=document.createElement('button');
-  close.type='button';
-  close.className='category-explorer-close';
-  close.setAttribute('aria-label','Tutup bingkai navigasi');
-  close.innerHTML='×';
-  close.addEventListener('click',closeNavigation);
-  header.append(close);
-  frame.append(header);
-
-  const rows=current?(current.children||[]):categoryTree(categoryRows);
-  const visible=rows.filter(row=>row.show_in_navigation || (row.children||[]).some(child=>child.show_in_navigation || (child.children||[]).length));
-  const grid=document.createElement('div');
-  grid.className='category-frame-grid';
-  if(!visible.length){
-    const empty=document.createElement('p');
-    empty.className='category-explorer-empty';
-    empty.textContent='Belum ada kategori di bagian ini.';
-    grid.append(empty);
-  }else{
-    visible.forEach(row=>grid.append(makeNode(row)));
-  }
+  const rows=current?(current.children||[]):categoryTree(categoryRows,false);
+  const visible=canManageCategories?rows:rows.filter(row=>row.show_in_navigation||(row.children||[]).some(child=>child.show_in_navigation||(child.children||[]).length));
+  const grid=document.createElement('div');grid.className='category-frame-grid';
+  if(!visible.length){const empty=document.createElement('p');empty.className='category-explorer-empty';empty.textContent='Belum ada kategori di bagian ini.';grid.append(empty)}else visible.forEach(row=>grid.append(makeNode(row)));
   frame.append(grid);
-
-  const extra=document.createElement('div');
-  extra.className='navigation-extra';
-  extra.innerHTML='<a href="/pages/community/">Community</a><a href="/pages/about/">About</a>';
-  frame.append(extra);
-  inner.append(frame);
+  const extra=document.createElement('div');extra.className='navigation-extra';extra.innerHTML='<a href="/pages/community/">Community</a><a href="/pages/about/">About</a>';frame.append(extra);inner.append(frame);
 }
 
-async function loadCategoryMenu(){
-  try{
-    categoryRows=await readCategories(categoryClient);
-    renderFrame();
-  }catch(error){
-    const inner=navigationElement?.querySelector('.navigation-inner');
-    if(inner)inner.textContent='Kategori belum tersedia.';
-    console.warn('Kategori belum tersedia:',error.message);
-  }
+async function loadCategoryRows(){categoryRows=await readCategories(categoryClient);}
+async function checkManagerRole(){
+  try{const {data:{session}}=await categoryClient.auth.getSession();if(!session){canManageCategories=false;return}
+    const {data,error}=await categoryClient.from('profiles').select('role,is_banned').eq('id',session.user.id).maybeSingle();
+    canManageCategories=!error&&data&&!data.is_banned&&['admin','super_user'].includes(data.role);
+  }catch{canManageCategories=false;}
 }
+async function loadCategoryMenu(){try{await Promise.all([loadCategoryRows(),checkManagerRole()]);renderFrame()}catch(error){const inner=navigationElement?.querySelector('.navigation-inner');if(inner)inner.textContent='Kategori belum tersedia.';console.warn('Kategori belum tersedia:',error.message)}}
 
-function openNavigation(){
-  navigationElement.hidden=false;
-  navigationElement.setAttribute('aria-hidden','false');
-  document.body.classList.add('nav-open');
-  menuToggle?.classList.add('active');
-  menuToggle?.setAttribute('aria-expanded','true');
-  menuToggle?.setAttribute('aria-label','Close navigation');
-  requestAnimationFrame(()=>{
-    navigationElement.classList.add('active');
-    overlay?.classList.add('active');
-  });
-}
-function closeNavigation(){
-  if(!navigationElement)return;
-  navigationElement.classList.remove('active');
-  overlay?.classList.remove('active');
-  menuToggle?.classList.remove('active');
-  menuToggle?.setAttribute('aria-expanded','false');
-  menuToggle?.setAttribute('aria-label','Open navigation');
-  navigationElement.setAttribute('aria-hidden','true');
-  document.body.classList.remove('nav-open');
-  navigationElement.hidden=true;
-}
+function openNavigation(){navigationElement.hidden=false;navigationElement.setAttribute('aria-hidden','false');document.body.classList.add('nav-open');menuToggle?.classList.add('active');menuToggle?.setAttribute('aria-expanded','true');menuToggle?.setAttribute('aria-label','Close navigation');requestAnimationFrame(()=>{navigationElement.classList.add('active');overlay?.classList.add('active')})}
+function closeNavigation(){if(!navigationElement)return;navigationElement.classList.remove('active');overlay?.classList.remove('active');menuToggle?.classList.remove('active');menuToggle?.setAttribute('aria-expanded','false');menuToggle?.setAttribute('aria-label','Open navigation');navigationElement.setAttribute('aria-hidden','true');document.body.classList.remove('nav-open');navigationElement.hidden=true}
 
 function initNavigation(){
-  navigationElement=document.getElementById('primary-navigation');
-  menuToggle=document.getElementById('menu-toggle');
-  if(!navigationElement||!menuToggle)return;
-  if(!navigationElement.querySelector('.navigation-inner')){
-    const inner=document.createElement('div');
-    inner.className='navigation-inner';
-    navigationElement.append(inner);
-  }
-  overlay=document.getElementById('nav-overlay');
-  if(!overlay){
-    overlay=document.createElement('div');
-    overlay.id='nav-overlay';
-    overlay.className='nav-overlay';
-    document.body.append(overlay);
-  }
-  navigationElement.hidden=true;
-  navigationElement.setAttribute('aria-hidden','true');
-  menuToggle.setAttribute('aria-expanded','false');
-
-  menuToggle.addEventListener('click',event=>{
-    event.stopPropagation();
-    navigationElement.hidden?openNavigation():closeNavigation();
-  });
-  overlay.addEventListener('click',closeNavigation);
+  navigationElement=document.getElementById('primary-navigation');menuToggle=document.getElementById('menu-toggle');if(!navigationElement||!menuToggle)return;
+  if(!navigationElement.querySelector('.navigation-inner')){const inner=document.createElement('div');inner.className='navigation-inner';navigationElement.append(inner)}
+  overlay=document.getElementById('nav-overlay');if(!overlay){overlay=document.createElement('div');overlay.id='nav-overlay';overlay.className='nav-overlay';document.body.append(overlay)}
+  navigationElement.hidden=true;navigationElement.setAttribute('aria-hidden','true');menuToggle.setAttribute('aria-expanded','false');
+  menuToggle.addEventListener('click',event=>{event.stopPropagation();navigationElement.hidden?openNavigation():closeNavigation()});overlay.addEventListener('click',closeNavigation);
   navigationElement.addEventListener('click',event=>{
-    const button=event.target.closest('[data-open-category]');
-    if(button){
-      const row=findCategory(categoryTree(categoryRows,false),button.dataset.openCategory);
-      if(row){frameStack.push(row);renderFrame()}
-      return;
-    }
+    const add=event.target.closest('[data-add-child]'),edit=event.target.closest('[data-edit-category]'),button=event.target.closest('[data-open-category]');
+    if(add&&canManageCategories){const frame=navigationElement.querySelector('.category-explorer-frame');frame.querySelector('.category-inline-form')?.remove();frame.insertBefore(renderCategoryForm(null,add.dataset.addChild),frame.querySelector('.category-frame-grid'));return}
+    if(edit&&canManageCategories){const row=findCategory(categoryTree(categoryRows,false),edit.dataset.editCategory);if(row){const frame=navigationElement.querySelector('.category-explorer-frame');frame.querySelector('.category-inline-form')?.remove();frame.insertBefore(renderCategoryForm(row),frame.querySelector('.category-frame-grid'))}return}
+    if(button){const row=findCategory(categoryTree(categoryRows,false),button.dataset.openCategory);if(row){frameStack.push(row.id);renderFrame()}return}
     if(event.target.closest('a'))closeNavigation();
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNavigation()});
   loadCategoryMenu();
-}
-function findCategory(rows,id){
-  for(const row of rows){
-    if(row.id===id)return row;
-    const found=findCategory(row.children||[],id);
-    if(found)return found;
-  }
-  return null;
+  categoryClient.auth.onAuthStateChange(()=>{setTimeout(async()=>{await checkManagerRole();renderFrame()},0)});
 }
 document.addEventListener('header:loaded',initNavigation);
