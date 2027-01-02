@@ -234,10 +234,10 @@ function renderLatest(items) {
   `).join('');
 }
 
-function renderSecondary(items, showAll = false) {
+function renderSecondary(items, showAll = false, isSharePage = false) {
   const grid = $('.article-grid');
   if (!grid) return;
-  const selected = showAll ? items : items.slice(1, 5);
+  const selected = showAll ? items : (isSharePage ? items.slice(0, 4) : items.slice(1, 5));
   if (!selected.length) return renderEmpty(grid, showAll ? 'Belum ada berita dalam kategori ini.' : 'Belum ada artikel pilihan lainnya.');
   if (showAll) {
     const mode = grid.dataset.viewMode || 'list';
@@ -366,7 +366,7 @@ async function loadNews() {
       renderHeadline(sharedItem, true);
       const otherNews = state.news.filter((item) => item.id !== sharedItem.id);
       renderLatest(otherNews);
-      renderSecondary(otherNews);
+      renderSecondary(otherNews, false, true);
     } else if (categoryTitle) {
       setupCategoryViewControls();
       renderLatest(state.news);
