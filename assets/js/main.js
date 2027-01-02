@@ -78,7 +78,6 @@ function renderEditorial(item) {
     frame.title = item.title || 'Konten artikel';
     frame.className = 'editorial-html-frame';
     frame.setAttribute('sandbox', 'allow-scripts');
-    frame.style.cssText = 'width:100%;height:75vh;min-height:420px;border:1px solid #ddd;';
     if (item.content_source === 'html') {
       frame.srcdoc = item.content_html || '';
     } else {
@@ -88,7 +87,11 @@ function renderEditorial(item) {
         frame.src = url.href;
       } catch { return '<p>URL halaman HTML tidak valid.</p>'; }
     }
-    return frame.outerHTML;
+    frame.style.cssText = 'display:block;width:100%;height:calc(100dvh - 52px);border:0;background:white;';
+    return `<section class="standalone-article" style="position:fixed;inset:0;z-index:9999;background:white;display:flex;flex-direction:column;">
+      <div style="height:52px;flex:0 0 52px;display:flex;align-items:center;padding:0 16px;background:#fff;color:#171717;border-bottom:1px solid #ddd;">
+        <button type="button" data-standalone-back style="border:1px solid #bbb;border-radius:6px;background:#fff;color:#171717;padding:8px 14px;cursor:pointer;font:inherit;">← Kembali ke FixWebNews</button>
+      </div>${frame.outerHTML}</section>`;
   }
   const narration=String(item.narration||'');
   // Explicit format wins. Legacy rows without editorial_format retain heading-based detection.
@@ -636,6 +639,12 @@ async function initAuth() {
 }
 
 document.addEventListener('click', async (event) => {
+  const back = event.target.closest('[data-standalone-back]');
+  if (back) {
+    if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back();
+    else location.assign('/');
+    return;
+  }
   const readMoreButton = event.target.closest('[data-expand-narration]');
   if (readMoreButton) {
     const fullNarration = readMoreButton.parentElement.querySelector('[data-full-narration]');
