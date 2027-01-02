@@ -242,8 +242,8 @@ async function loadNews() {
     }
     let newsQuery = supabase.from('news').select('*').eq('status', 'published');
     if (categoryTitle) newsQuery = newsQuery.in('category', categoryNames);
+    if (!categoryTitle) newsQuery = newsQuery.order('is_pinned', { ascending: false });
     const { data, error } = await newsQuery
-      .order('is_pinned', { ascending: false })
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false }).limit(30);
     if (error) throw error;
