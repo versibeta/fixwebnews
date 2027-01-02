@@ -450,6 +450,7 @@ function openNewsEditor(item = null) {
       const status = values.status || 'draft';
       const payload = {
         title: String(values.title || '').trim(),
+        summary: String(values.summary || '').trim(),
         category: values.category || 'Umum',
         narration: String(values.body || '').trim(),
         poster_url: String(values.poster_url || '').trim() || null,
