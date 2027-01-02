@@ -307,7 +307,7 @@ export function openEditorModal({
           </div>
           <div class="field-row">
             <label for="editorSummary">Subjudul / Ringkasan</label>
-            <input id="editorSummary" name="summary" type="text" maxlength="300" value="${escapeHtmlFallback(initialValues.summary || '')}" placeholder="Penjelasan singkat di bawah judul" />
+            <textarea id="editorSummary" name="summary" rows="3" maxlength="300" placeholder="Penjelasan singkat di bawah judul">${escapeHtmlFallback(initialValues.summary || '')}</textarea>
           </div>
           <div class="field-row">
             <label for="editorCategory">Kategori</label>
