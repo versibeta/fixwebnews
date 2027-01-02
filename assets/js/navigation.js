@@ -130,6 +130,11 @@ function renderFrame(){
     visible.forEach(row=>grid.append(makeNode(row)));
   }
   frame.append(grid);
+
+  const extra=document.createElement('div');
+  extra.className='navigation-extra';
+  extra.innerHTML='<a href="/pages/community/">Community</a><a href="/pages/about/">About</a>';
+  frame.append(extra);
   inner.append(frame);
 }
 
@@ -196,7 +201,7 @@ function initNavigation(){
   navigationElement.addEventListener('click',event=>{
     const button=event.target.closest('[data-open-category]');
     if(button){
-      const row=findCategory(categoryRows,button.dataset.openCategory);
+      const row=findCategory(categoryTree(categoryRows,false),button.dataset.openCategory);
       if(row){frameStack.push(row);renderFrame()}
       return;
     }
