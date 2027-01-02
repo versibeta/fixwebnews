@@ -52,13 +52,7 @@ function makeNode(row,depth=0){
     line.append(button);
     item.append(line);
 
-    const descendants=children.filter(child=>child.show_in_navigation || (child.children||[]).some(grand=>grand.show_in_navigation));
-    if(descendants.length){
-      const nested=document.createElement('div');
-      nested.className='category-explorer-descendants';
-      descendants.forEach(child=>nested.append(makeNode(child,depth+1)));
-      item.append(nested);
-    }
+
   }else if(row.show_in_navigation){
     const link=document.createElement('a');
     link.className='category-explorer-file';
