@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Konsep produk FixWeb.ID ICT Solutions — ICT Campus Management System.">
+<meta name="description" content="Konsep produk FixWeb.ID ICT Solutions — ICT Campus Management System, termasuk kebutuhan awal inventaris perangkat ICT.">
 <title>FixWeb.ID ICT Solutions — Konsep Produk</title>
 <style>
 :root{--ink:#17212b;--muted:#667482;--line:#dce4e8;--paper:#fff;--wash:#f4f7f8;--teal:#118b80;--teal-dark:#086d65;--accent:#e5f4f1;--gold:#f3c969}
@@ -83,6 +83,23 @@ footer{padding:25px 7%;background:#f4f7f8;color:var(--muted);font-size:13px}
     <article class="card module-card"><div class="module-no">MODUL 04</div><h3>IT Support Helpdesk</h3><p>Pelaporan kendala, nomor tiket otomatis, kategori dan prioritas, penugasan teknisi, status penanganan, penyelesaian, dan evaluasi layanan.</p></article>
     <article class="card module-card"><div class="module-no">MODUL 05</div><h3>ICT Incident & Maintenance</h3><p>Pencatatan kerusakan komputer dan jaringan, diagnosis, tindakan teknisi, suku cadang, riwayat perbaikan, serta pemantauan gangguan berulang.</p></article>
   </div>
+</section>
+
+<section id="inventaris-ict">
+  <h2>2A. Prioritas awal: Inventaris Perangkat ICT</h2>
+  <p>Modul pertama menjadi fondasi data bagi empat modul operasional lainnya. Ruang lingkup berikut merupakan kebutuhan awal untuk versi minimum (MVP), bukan klaim bahwa fitur telah selesai dibangun.</p>
+  <div class="grid">
+    <div class="card"><h3>01 · Login dan hak akses</h3><p>Administrator mengelola pengguna dan data master. Staf yang diberi izin dapat mencatat serta memperbarui aset. Penghapusan dan laporan dibatasi menurut peran dan institusi.</p></div>
+    <div class="card"><h3>02 · Dashboard inventaris</h3><p>Tampilkan total perangkat, jumlah per jenis, lokasi, dan status Active, Repair, Broken. Ringkasan berasal dari data inventaris, bukan angka tetap.</p></div>
+    <div class="card"><h3>03 · Pendataan perangkat</h3><p>Komputer, laptop, printer, CCTV, dan perangkat jaringan; kategori dapat dikembangkan. Setiap aset memiliki ID unik, nomor aset, nomor seri jika tersedia, jenis, merek, dan model.</p></div>
+    <div class="card"><h3>04 · Lokasi dan kondisi</h3><p>Catat institusi, gedung, ruang, dan status perangkat: Active (aktif), Repair (dalam perbaikan), Broken (rusak). Lokasi dan status dapat diperbarui oleh petugas berwenang.</p></div>
+    <div class="card"><h3>05 · Pengelolaan data</h3><p>Tambah, lihat, cari, filter, dan edit aset. Penghapusan dibatasi; utamakan arsip agar riwayat peminjaman dan perbaikan tidak hilang. Catat perubahan penting beserta waktu dan petugas.</p></div>
+    <div class="card"><h3>06 · Laporan inventaris</h3><p>Rekap perangkat berdasarkan jenis, lokasi, dan status. Sediakan tampilan laporan yang dapat dicetak; ekspor CSV dapat ditambahkan sesuai kebutuhan.</p></div>
+  </div>
+  <div class="callout"><strong>Kriteria penerimaan MVP:</strong> petugas berwenang dapat login, menambah aset dengan nomor aset unik per institusi, mencari dan mengubah lokasi atau status, serta melihat rekap yang sesuai dengan data tersimpan. Pengguna tanpa izin tidak dapat mengubah data.</div>
+  <h3>Hubungan dengan modul berikutnya</h3>
+  <p>ID aset menjadi penghubung QR Code, pemeriksaan kelas, peminjaman, tiket helpdesk, dan riwayat perbaikan. Data inventaris tidak perlu dimasukkan ulang pada setiap modul. QR dan alur operasional lengkap dikembangkan setelah inventaris dasar stabil.</p>
+  <p class="muted">Validasi kebutuhan: konfirmasikan kategori perangkat, struktur lokasi, format nomor aset, hak akses, dan bentuk laporan kepada calon institusi sebelum implementasi.</p>
 </section>
 
 <section>
@@ -224,7 +241,7 @@ proposal/
 <footer>
   <strong>FixWeb.ID · ICT Solutions</strong><br>
   Dokumen konsep awal — untuk diskusi, perencanaan, dan pengembangan produk.<br>
-  <span class="small">Versi 1.0 · 2 Januari 2027</span>
+  <span class="small">Versi 1.1 · 2 Januari 2027 · Penajaman kebutuhan inventaris ICT</span>
 </footer>
 </div>
 </body>
