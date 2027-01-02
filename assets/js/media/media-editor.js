@@ -445,6 +445,9 @@ export function openEditorModal({
         if(wwhfFields)wwhfFields.hidden=true;
         if(standardTools)standardTools.hidden=true;
         previewToggle.textContent = 'Tulis';
+        if(standardTools)standardTools.hidden=true;
+        const count=bodyInput.nextElementSibling;
+        if(count?.classList.contains('writing-count'))count.hidden=true;
       } else {
         markdownPreview.hidden = true;
         const structured=formatSelect?.value==='wwhf';
@@ -452,6 +455,8 @@ export function openEditorModal({
         if(wwhfFields)wwhfFields.hidden=!structured;
         if(standardTools)standardTools.hidden=structured;
         previewToggle.textContent = 'Pratinjau';
+        const count=bodyInput.nextElementSibling;
+        if(count?.classList.contains('writing-count'))count.hidden=structured;
       }
     });
     // Replace the legacy standard toolbar with the shared toolbar.
@@ -467,7 +472,7 @@ export function openEditorModal({
     };
     wwhfFields.querySelectorAll('[data-wwhf]').forEach(field=>attachWritingTools(field));
     formatSelect?.addEventListener('change',syncTools);
-    previewToggle?.addEventListener('click',syncTools);
+    previewToggle?.addEventListener('click',()=>{ if(!markdownPreview.hidden) syncTools(); });
     syncTools();
   }
   const mediaInput = fieldsEl.querySelector('#editorMediaUrl');
