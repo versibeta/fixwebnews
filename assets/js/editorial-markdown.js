@@ -5,6 +5,11 @@ function inline(s) {
   const tokens = [];
   const hold = html => { tokens.push(html); return '\\u0000' + (tokens.length-1) + '\\u0000'; };
   // Only allow generated markup, never raw HTML.
+  // Inline editorial logo: ![Brand](https://... "logo").
+  s = String(s).replace(/!\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\s+"logo"\)/g, (all, label, link) => {
+    const src = url(link);
+    return src ? hold('<img class="editorial-inline-logo" src="'+esc(src)+'" alt="'+esc(label)+'" loading="lazy" referrerpolicy="no-referrer">') : all;
+  });
   s = String(s).replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, link) => {
     const href = url(link); return href ? hold('<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>') : _;
   });
