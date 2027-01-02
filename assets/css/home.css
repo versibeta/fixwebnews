@@ -982,3 +982,22 @@
 .article-back-top span:first-child{font-size:18px;line-height:1}
 .article-back-top:hover{background:rgba(127,127,127,.16)}
 [data-editorial-tablist], .article-body h1{scroll-margin-top:88px}
+
+/* Floating return to article title, visible throughout full article reading. */
+.article-back-top {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #8c959f;
+  background: #24292f;
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+}
+.article-back-top span:first-child { font-size: 25px; }
+.article-back-top:hover, .article-back-top:focus-visible { background: #444c56; }
+@media (prefers-reduced-motion: reduce) { .article-back-top { transition: none; } }
