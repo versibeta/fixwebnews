@@ -73,6 +73,23 @@ function parseWwhfSections(value='') {
 }
 
 function renderEditorial(item) {
+  if (item.content_source === 'url' || item.content_source === 'html') {
+    const frame = document.createElement('iframe');
+    frame.title = item.title || 'Konten artikel';
+    frame.className = 'editorial-html-frame';
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.style.cssText = 'width:100%;height:75vh;min-height:420px;border:1px solid #ddd;';
+    if (item.content_source === 'html') {
+      frame.srcdoc = item.content_html || '';
+    } else {
+      try {
+        const url = new URL(item.content_url);
+        if (url.origin !== location.origin || !url.pathname.startsWith('/project/') || !url.pathname.toLowerCase().endsWith('.html')) throw new Error();
+        frame.src = url.href;
+      } catch { return '<p>URL halaman HTML tidak valid.</p>'; }
+    }
+    return frame.outerHTML;
+  }
   const narration=String(item.narration||'');
   // Explicit format wins. Legacy rows without editorial_format retain heading-based detection.
   const format=item.editorial_format || null;
@@ -498,6 +515,9 @@ function openNewsEditor(item = null, proposedBody = null) {
         category: values.category || 'Umum',
         narration: String(values.body || '').trim(),
         editorial_format: values.editorial_format === 'wwhf' ? 'wwhf' : 'standard',
+        content_source: values.content_source || 'editor',
+        content_html: values.content_html || null,
+        content_url: values.content_url || null,
         poster_url: String(values.poster_url || '').trim() || null,
         ...(item && String(values.body || '').trim() !== editorialToMarkdown(item).trim()
           ? { editorial_blocks: [{ type: 'body' }] } : {}),
