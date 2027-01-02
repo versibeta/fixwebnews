@@ -74,8 +74,10 @@ function parseWwhfSections(value='') {
 
 function renderEditorial(item) {
   const narration=String(item.narration||'');
-  const sections=parseWwhfSections(narration);
-  if(sections && Object.values(sections).some(value=>String(value).trim())){
+  // Explicit format wins. Legacy rows without editorial_format retain heading-based detection.
+  const format=item.editorial_format || null;
+  const sections=format==='standard' ? null : parseWwhfSections(narration);
+  if((format==='wwhf' || !format) && sections && Object.values(sections).some(value=>String(value).trim())){
     const labels={WHAT:'Apa yang sedang terjadi?',WHY:'Mengapa hal tersebut terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
     const names=['WHAT','WHY','HOW','FIX'];
     const tabs=names.map((name,index)=>'<button type="button" role="tab" aria-selected="'+(index===0?'true':'false')+'" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-tab="'+name+'">'+name.charAt(0)+name.slice(1).toLowerCase()+'</button>').join('');
@@ -495,6 +497,7 @@ function openNewsEditor(item = null, proposedBody = null) {
         summary: String(values.summary || '').trim(),
         category: values.category || 'Umum',
         narration: String(values.body || '').trim(),
+        editorial_format: values.editorial_format === 'wwhf' ? 'wwhf' : 'standard',
         poster_url: String(values.poster_url || '').trim() || null,
         ...(item && String(values.body || '').trim() !== editorialToMarkdown(item).trim()
           ? { editorial_blocks: [{ type: 'body' }] } : {}),
