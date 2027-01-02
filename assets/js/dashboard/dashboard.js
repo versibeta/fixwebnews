@@ -53,7 +53,7 @@ async function init(){
  const {data:profile,error:pe}=await supabase.from('profiles').select('*').eq('id',data.session.user.id).maybeSingle();
  if(pe||!profile||profile.is_banned||!['editor','admin','super_user'].includes(profile.role)){account.innerHTML='Dashboard tidak tersedia untuk akun ini. <a href="/">Kembali ke portal</a>';return}
  role=profile.role;account.textContent=(profile.full_name||data.session.user.email||'Pengguna')+' · '+role;
- let query=supabase.from('news').select('id,title,category,status,created_at,author_id').order('created_at',{ascending:false});
+ let query=supabase.from('news').select('*').order('created_at',{ascending:false});
  if(role==='editor')query=query.eq('author_id',data.session.user.id);
  const result=await query;
  if(result.error){content.innerHTML='<p>Gagal memuat berita: '+esc(result.error.message)+'</p>';return}
