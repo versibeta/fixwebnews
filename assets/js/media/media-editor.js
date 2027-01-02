@@ -411,6 +411,7 @@ export function openEditorModal({
     const syncMode=()=>{
       const structured=formatSelect.value==='wwhf';
       bodyInput.hidden=structured;
+      bodyInput.required=!structured;
       wwhfFields.hidden=!structured;
       standardTools.hidden=structured;
       if(structured)bodyInput.value=serializeWwhf();
