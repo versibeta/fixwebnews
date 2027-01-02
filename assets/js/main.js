@@ -61,7 +61,7 @@ function renderNarration(value = '') {
 function parseWwhfSections(value='') {
   const names=['WHAT','WHY','HOW','FIX'];
   const result=Object.fromEntries(names.map(name=>[name,'']));
-  const re=/^##\\s*(WHAT|WHY|HOW|FIX)\\b[^\\n]*\\n?/gim;
+  const re=/^##\s*(WHAT|WHY|HOW|FIX)\b[^\n]*\n?/gim;
   const matches=[...String(value||'').matchAll(re)];
   if(!matches.length)return null;
   matches.forEach((match,index)=>{
