@@ -1,3 +1,4 @@
+import { attachWritingTools } from '../writing-tools.js';
 const ALLOWED_TYPES = new Set(['youtube', 'drive', 'tiktok', 'instagram', 'facebook', 'mp4', 'image']);
 
 export function extractFirstUrl(raw = '') {
@@ -378,7 +379,7 @@ export function openEditorModal({
   const bodyInput = fieldsEl.querySelector('#editorBody');
   const previewToggle = fieldsEl.querySelector('#editorTogglePreview');
   const formatSelect = fieldsEl.querySelector('#editorFormat');
-  const standardTools = fieldsEl.querySelector('#editorStandardTools');
+  let standardTools = fieldsEl.querySelector('#editorStandardTools');
   const wwhfFields = fieldsEl.querySelector('#editorWwhfFields');
   const sectionNames = ['WHAT','WHY','HOW','FIX'];
   const sectionHelp = {
@@ -453,18 +454,21 @@ export function openEditorModal({
         previewToggle.textContent = 'Pratinjau';
       }
     });
-    fieldsEl.querySelectorAll('[data-md]').forEach(btn => btn.addEventListener('click', () => {
-      if (bodyInput.hidden) { previewToggle.click(); return; }
-      const kind = btn.dataset.md, a = bodyInput.selectionStart, b = bodyInput.selectionEnd;
-      const selected = bodyInput.value.slice(a,b);
-      let insert = kind === 'bold' ? '**'+(selected || 'teks')+'**' :
-        kind === 'italic' ? '*'+(selected || 'teks')+'*' :
-        kind === 'heading' ? '## '+(selected || 'Subjudul') :
-        kind === 'quote' ? '> '+(selected || 'Kutipan') :
-        kind === 'image' ? '!['+(selected || 'Keterangan')+'](https://alamat-gambar "wide")' :
-        '['+(selected || 'Sumber')+'](https://alamat-sumber)';
-      bodyInput.setRangeText(insert,a,b,'end'); bodyInput.focus();
-    }));
+    // Replace the legacy standard toolbar with the shared toolbar.
+    standardTools?.remove();
+    const standardBar=attachWritingTools(bodyInput);
+    standardBar.id='editorStandardTools'; standardTools=standardBar;
+    // Keep the existing mode switch targeting the new toolbar.
+    const syncTools=()=>{
+      const structured=formatSelect?.value==='wwhf';
+      standardBar.hidden=structured || !markdownPreview.hidden;
+      const count=bodyInput.nextElementSibling;
+      if(count?.classList.contains('writing-count'))count.hidden=standardBar.hidden;
+    };
+    wwhfFields.querySelectorAll('[data-wwhf]').forEach(field=>attachWritingTools(field));
+    formatSelect?.addEventListener('change',syncTools);
+    previewToggle?.addEventListener('click',syncTools);
+    syncTools();
   }
   const mediaInput = fieldsEl.querySelector('#editorMediaUrl');
   const previewBox = fieldsEl.querySelector('#editorMediaPreview');
