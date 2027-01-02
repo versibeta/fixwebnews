@@ -106,6 +106,14 @@ function openNavigation(){navigationElement.hidden=false;navigationElement.setAt
 function closeNavigation(){if(!navigationElement)return;frameStack=[];renderFrame();navigationElement.classList.remove('active');overlay?.classList.remove('active');menuToggle?.classList.remove('active');menuToggle?.setAttribute('aria-expanded','false');menuToggle?.setAttribute('aria-label','Open navigation');navigationElement.setAttribute('aria-hidden','true');document.body.classList.remove('nav-open');navigationElement.hidden=true}
 
 function initNavigation(){
+  // Keep the navigation flush with the actual fixed header at every viewport size.
+  const siteHeader=document.querySelector('.site-header');
+  if(siteHeader){
+    const syncHeaderHeight=()=>document.documentElement.style.setProperty('--navigation-header-height',siteHeader.getBoundingClientRect().height+'px');
+    syncHeaderHeight();
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncHeaderHeight).observe(siteHeader);
+    window.addEventListener('resize',syncHeaderHeight);
+  }
   navigationElement=document.getElementById('primary-navigation');menuToggle=document.getElementById('menu-toggle');if(!navigationElement||!menuToggle)return;
   if(!navigationElement.querySelector('.navigation-inner')){const inner=document.createElement('div');inner.className='navigation-inner';navigationElement.append(inner)}
   overlay=document.getElementById('nav-overlay');if(!overlay){overlay=document.createElement('div');overlay.id='nav-overlay';overlay.className='nav-overlay';document.body.append(overlay)}
