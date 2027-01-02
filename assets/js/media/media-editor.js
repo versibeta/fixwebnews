@@ -408,7 +408,7 @@ export function openEditorModal({
       const h=sectionHelp[name];
       return '<section class="wwhf-editor-section"><div class="wwhf-editor-heading"><label for="wwhf-'+name+'">'+name+'</label><button type="button" class="wwhf-help-trigger" data-wwhf-help="'+name+'" aria-expanded="false" aria-label="Panduan '+name+'">?</button><span>'+h.hint+'</span></div><div class="wwhf-help-popover" data-wwhf-popover="'+name+'" hidden><strong>'+h.desc+'</strong><ul>'+h.tips.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><textarea id="wwhf-'+name+'" data-wwhf="'+name+'" rows="5" placeholder="Tuliskan bagian '+name+'...">'+escapeHtmlFallback(initialSections?.[name]||'')+'</textarea></section>';
     }).join('');
-    formatSelect.value=initialSections?'wwhf':'standard';
+    formatSelect.value=initialValues.editorial_format==='wwhf' || (!initialValues.editorial_format && initialSections) ? 'wwhf' : 'standard';
     const syncMode=()=>{
       const structured=formatSelect.value==='wwhf';
       bodyInput.hidden=structured;
