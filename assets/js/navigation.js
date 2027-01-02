@@ -1,5 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-import {readCategories,categoryTree,categoryLink} from './categories.js';
+import {readCategories,categoryTree,categoryLink,categoryDescendants} from './categories.js';
 
 const categoryClient=createClient(
   'https://ftptfbgedkmxalaarfak.supabase.co',
@@ -82,7 +82,7 @@ function renderFrame(){
   const back=document.createElement('button');back.type='button';back.className='category-explorer-back';back.setAttribute('aria-label','Kembali');back.textContent='←';back.disabled=!current;back.addEventListener('click',()=>{frameStack.pop();renderFrame()});header.append(back);
   const heading=document.createElement('div');heading.className='category-explorer-heading';heading.innerHTML='<small>KATEGORI</small>';const title=document.createElement('strong');title.textContent=current?.title||'Jelajahi kategori';heading.append(title);header.append(heading);
   const close=document.createElement('button');close.type='button';close.className='category-explorer-close';close.setAttribute('aria-label','Tutup navigasi');close.textContent='×';close.addEventListener('click',closeNavigation);header.append(close);frame.append(header);
-  if(canManageCategories){
+  if(canManageCategories&&!current){
     const addRoot=document.createElement('button');addRoot.type='button';addRoot.className='category-add-root';addRoot.textContent='+ Tambah kategori utama';addRoot.addEventListener('click',()=>{const old=frame.querySelector('.category-inline-form');old?.remove();frame.insertBefore(renderCategoryForm(),frame.querySelector('.category-frame-grid'))});frame.append(addRoot);
   }
   const rows=current?(current.children||[]):categoryTree(categoryRows,false);
