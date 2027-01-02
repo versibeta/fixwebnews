@@ -306,6 +306,10 @@ export function openEditorModal({
             <input id="editorTitle" name="title" type="text" required value="${escapeHtmlFallback(initialValues.title || '')}" />
           </div>
           <div class="field-row">
+            <label for="editorSummary">Subjudul / Ringkasan</label>
+            <input id="editorSummary" name="summary" type="text" maxlength="300" value="${escapeHtmlFallback(initialValues.summary || '')}" placeholder="Penjelasan singkat di bawah judul" />
+          </div>
+          <div class="field-row">
             <label for="editorCategory">Kategori</label>
             <select id="editorCategory" name="category">
               ${categories
@@ -614,6 +618,7 @@ export function openEditorModal({
         }
       : {
           title: fieldsEl.querySelector('#editorTitle')?.value || '',
+          summary: fieldsEl.querySelector('#editorSummary')?.value || '',
           category: fieldsEl.querySelector('#editorCategory')?.value || currentCat,
           status: fieldsEl.querySelector('#editorStatus')?.value || currentStatus,
           author_name: fieldsEl.querySelector('#editorAuthor')?.value || '',
