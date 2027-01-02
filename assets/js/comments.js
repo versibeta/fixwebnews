@@ -2,12 +2,22 @@ const link = document.createElement('link');
 link.rel='stylesheet'; link.href='/assets/css/comments.css'; document.head.append(link);
 export function mountComments(root,{supabase,item,state,escapeHtml:esc}) {
  const slug=item.slug; if(!slug) return;
+ const slot=root.parentElement.querySelector('.discussion-action-slot');
+ if(!slot) return;
+ const toggle=document.createElement('button');
+ toggle.type='button'; toggle.className='discussion-toggle';
+ slot.replaceChildren(toggle);
+ toggle.addEventListener('click',()=>{if(busy)return;open=!open;draw();if(open)void load();});
  let open=false, rows=[], reply=null, editing=null, busy=false, errorText='';
  const user=()=>state.session?.user;
  const staff=()=>!state.profile?.is_banned && ['editor','admin','super_user'].includes(state.profile?.role);
  const date=v=>new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
  function draw(){
- root.innerHTML='<button type="button" class="discussion-toggle" aria-expanded="'+open+'">💬 Diskusi ('+rows.length+')</button><div class="discussion-content" '+(open?'':'hidden')+'></div>';
+ toggle.setAttribute('aria-expanded',String(open));
+ toggle.setAttribute('aria-label','Diskusi ('+rows.length+')');
+ toggle.title='Diskusi ('+rows.length+')';
+ toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+ root.innerHTML='<div class="discussion-content" '+(open?'':'hidden')+'></div>';
  if(!open)return;
  const content=root.querySelector('.discussion-content');
  const entry=c=>`<div class="discussion-entry"><div class="discussion-meta"><strong>${esc(c.author_name)}</strong> <small>${esc(date(c.created_at))}</small></div><p class="discussion-body">${esc(c.body)}</p><div class="discussion-actions">
@@ -24,8 +34,6 @@ export function mountComments(root,{supabase,item,state,escapeHtml:esc}) {
  rows=data||[];errorText='';draw();
  }
  root.addEventListener('click',async e=>{
- const toggle=e.target.closest('.discussion-toggle');
- if(toggle){open=!open;draw();if(open)await load();return;}
  const b=e.target.closest('[data-action]');if(!b||busy)return;
  const c=rows.find(x=>x.id===b.dataset.id);
  if(b.dataset.action==='login'){
