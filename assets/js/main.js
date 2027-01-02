@@ -58,9 +58,34 @@ function renderNarration(value = '') {
   return renderMarkdown(value);
 }
 
+function parseWwhfSections(value='') {
+  const names=['WHAT','WHY','HOW','FIX'];
+  const result=Object.fromEntries(names.map(name=>[name,'']));
+  const re=/^##\\s*(WHAT|WHY|HOW|FIX)\\b[^\\n]*\\n?/gim;
+  const matches=[...String(value||'').matchAll(re)];
+  if(!matches.length)return null;
+  matches.forEach((match,index)=>{
+    const name=match[1].toUpperCase(),start=match.index+match[0].length;
+    const end=index+1<matches.length?matches[index+1].index:String(value||'').length;
+    result[name]=String(value||'').slice(start,end).trim();
+  });
+  return result;
+}
+
 function renderEditorial(item) {
+  const narration=String(item.narration||item.summary||'');
+  const sections=parseWwhfSections(narration);
+  if(sections){
+    const labels={WHAT:'Apa yang terjadi?',WHY:'Mengapa terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
+    const active=Object.keys(sections).filter(name=>sections[name].trim());
+    if(active.length){
+      const tabs=active.map((name,index)=>'<button type="button" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-target="editorial-'+name.toLowerCase()+'">'+name+'</button>').join('');
+      const content=active.map(name=>'<section class="editorial-section" id="editorial-'+name.toLowerCase()+'"><h2>'+name+' <span>— '+labels[name]+'</span></h2>'+renderNarration(sections[name])+'</section>').join('');
+      return '<nav class="editorial-tabs" aria-label="Navigasi bagian artikel">'+tabs+'</nav><div class="editorial-sections">'+content+'</div>';
+    }
+  }
   const blocks = item.editorial_blocks;
-  if (!Array.isArray(blocks) || !blocks.length) return renderNarration(item.narration || item.summary || '');
+  if (!Array.isArray(blocks) || !blocks.length) return renderNarration(narration);
   return blocks.map((b) => {
     if (!b || typeof b !== 'object') return '';
     const text = escapeHtml(b.text || '');
@@ -144,6 +169,12 @@ function renderHeadline(item, isSharePage = false) {
       ${shareMarkup(item)}
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
+    body.querySelectorAll('[data-editorial-target]').forEach(tab=>tab.addEventListener('click',()=>{
+      const target=body.querySelector('#'+tab.dataset.editorialTarget);
+      if(!target)return;
+      body.querySelectorAll('.editorial-tab').forEach(x=>x.classList.toggle('is-active',x===tab));
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+    }));
   }
 }
 
