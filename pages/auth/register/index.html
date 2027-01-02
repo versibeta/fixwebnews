@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar Pengunjung — FixWebNews</title>
+<meta name="description" content="Buat akun pengunjung FixWebNews.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/header.css">
+<link rel="stylesheet" href="/assets/css/auth-pages.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main class="auth-page">
+<section class="auth-card">
+<h1>Daftar sebagai Pengunjung</h1>
+<p class="auth-intro">Buat akun FixWebNews menggunakan Google atau alamat email pribadi Anda.</p>
+<button class="auth-google" type="button" data-google-auth>Lanjutkan dengan Google</button>
+<div class="auth-divider">ATAU DAFTAR DENGAN EMAIL</div>
+<form class="auth-form" data-auth-form data-mode="register">
+<div class="auth-field"><label for="username">Username</label><input id="username" name="username" type="text" minlength="3" maxlength="40" autocomplete="username" required placeholder="Nama pengguna"></div>
+<div class="auth-field"><label for="email">Alamat email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+<div class="auth-field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></div>
+<div class="auth-field"><label for="confirm_password">Konfirmasi password</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi password"></div>
+<button class="auth-primary" type="submit">Buat akun pengunjung</button>
+</form>
+<p class="auth-status" data-auth-status role="status" aria-live="polite"></p>
+<p class="auth-foot">Sudah memiliki akun? <a href="/pages/auth/login/">Masuk</a></p>
+<a class="auth-back" href="/">← Kembali ke FixWebNews</a>
+</section>
+</main>
+<script type="module" src="/assets/js/auth-pages.js"></script>
+<script src="/assets/js/header.js" defer></script>
+</body>
+</html>
