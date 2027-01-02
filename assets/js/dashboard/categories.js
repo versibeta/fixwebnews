@@ -1,19 +1,20 @@
 import {readCategories,categoryTree,flattenCategories,categoryDescendants} from '../categories.js';
 export async function showCategories(container,client){
- let rows=[],activeParentId=null,editingId=null;
+ let rows=[],frameStack=[],editingId=null;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tree=()=>categoryTree(rows,false),flat=()=>flattenCategories(tree()),find=id=>rows.find(r=>r.id===id);
  async function refresh(){rows=await readCategories(client);draw()}
  function draw(){
+  const activeParentId=frameStack.length?frameStack[frameStack.length-1]:null;
   const parent=activeParentId?find(activeParentId):null;
-  container.innerHTML='<div class="category-admin"><p class="category-admin-kicker">DASHBOARD / CONTENT</p><h1>Pengaturan Kategori</h1><p class="muted">Pilih kategori utama untuk mengelola seluruh subkategori dan turunannya.</p><div id="category-admin-view"></div><div id="cat-form"></div></div>';
+  container.innerHTML='<div class="category-admin"><p class="category-admin-kicker">DASHBOARD / CONTENT</p><h1>Pengaturan Kategori</h1><p class="muted">Buka folder untuk melihat kategori di dalamnya. Semua folder tertutup saat pertama dibuka.</p><div id="cat-form"></div><div id="category-admin-view"></div></div>';
   const view=container.querySelector('#category-admin-view');
   if(!parent){
    const roots=tree();
    view.innerHTML='<div class="category-admin-toolbar"><div><h2>Kategori utama</h2><p class="muted">Hanya induk paling atas ditampilkan di sini.</p></div><button class="action primary-action" data-add-root type="button">+ Tambah kategori utama</button></div><section class="category-root-list">'+(roots.length?roots.map(r=>'<button type="button" class="category-root-item" data-open-root="'+esc(r.id)+'"><span class="category-root-icon">▰</span><span class="category-root-copy"><strong>'+esc(r.title)+'</strong><small>'+flattenCategories([r]).length+' kategori termasuk turunannya · '+(r.active?'Aktif':'Nonaktif')+'</small></span><span class="category-root-arrow">›</span></button>').join(''):'<p class="muted">Belum ada kategori utama.</p>')+'</section>';
   }else{
-   const descendants=flattenCategories(parent.children||[],1,[parent.title]);
-   view.innerHTML='<div class="category-admin-toolbar"><div class="category-admin-breadcrumb"><button class="category-back" type="button" data-back aria-label="Kembali">←</button><div><p class="category-admin-kicker">KATEGORI UTAMA</p><h2>'+esc(parent.title)+'</h2><p class="muted">Seluruh turunan kategori ditampilkan sekaligus.</p></div></div><button class="action primary-action" type="button" data-add-child="'+esc(parent.id)+'">+ Tambah subkategori</button></div><section class="category-parent-card"><div><strong>'+esc(parent.title)+'</strong><small>Induk utama · '+(parent.active?'Aktif':'Nonaktif')+'</small></div><button class="action" type="button" data-edit="'+esc(parent.id)+'">Edit induk</button></section><section class="category-descendant-list"><h3>Subkategori dan turunannya</h3>'+(descendants.length?descendants.map(r=>'<div class="category-descendant-row" style="--category-depth:'+Math.min(r.depth,6)+'"><div class="category-descendant-main"><span class="category-tree-mark">'+(rows.some(x=>x.parent_id===r.id)?'▰':'▱')+'</span><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.path.join(' / '))+' · '+(r.active?'Aktif':'Nonaktif')+'</small></div></div><div class="actions"><button class="action" type="button" data-add-child="'+esc(r.id)+'">+ Sub</button><button class="action" type="button" data-edit="'+esc(r.id)+'">Edit</button></div></div>').join(''):'<p class="muted category-empty">Belum ada subkategori. Tambahkan subkategori pertama di sini.</p>')+'</section>';
+   const children=parent.children||[];
+   view.innerHTML='<div class="category-admin-toolbar"><div class="category-admin-breadcrumb"><button class="category-back" type="button" data-back aria-label="Kembali">←</button><div><p class="category-admin-kicker">FOLDER KATEGORI</p><h2>'+esc(parent.title)+'</h2><p class="muted">Pilih folder untuk masuk ke tingkat berikutnya.</p></div></div><button class="action primary-action" type="button" data-add-child="'+esc(parent.id)+'">+ Tambah subkategori</button></div><section class="category-parent-card"><div><strong>'+esc(parent.title)+'</strong><small>Induk kategori</small></div><button class="category-edit-icon" type="button" data-edit="'+esc(parent.id)+'" aria-label="Edit '+esc(parent.title)+'">✎</button></section><section class="category-descendant-list"><h3>Isi folder</h3>'+(children.length?children.map(r=>'<div class="category-descendant-row"><button class="category-open-folder" type="button" data-open-root="'+esc(r.id)+'"><span class="category-tree-mark">'+(r.children&&r.children.length?'▰':'▱')+'</span><span class="category-root-copy"><strong>'+esc(r.title)+'</strong><small>'+(r.children&&r.children.length?'Folder':'Kategori')+'</small></span>'+(r.children&&r.children.length?'<span class="category-root-arrow">›</span>':'')+'</button><button class="category-edit-icon" type="button" data-edit="'+esc(r.id)+'" aria-label="Edit '+esc(r.title)+'">✎</button></div>').join(''):'<p class="muted category-empty">Folder ini belum memiliki subkategori.</p>')+'</section>';
   }
  }
  function showForm(row=null,parentId=null){
@@ -25,12 +26,12 @@ export async function showCategories(container,client){
   const form=box.querySelector('form');form.elements.namedItem('parent').value=parentIdForForm||'';
   form.elements.namedItem('title').addEventListener('input',()=>{const slug=form.elements.namedItem('slug');if(!editingId&&!slug.dataset.edited)slug.value=form.elements.namedItem('title').value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')});
   form.elements.namedItem('slug').addEventListener('input',e=>e.currentTarget.dataset.edited='1');
-  box.scrollIntoView({behavior:'smooth',block:'start'});
+
  }
  container.addEventListener('click',event=>{
   const open=event.target.closest('[data-open-root]'),add=event.target.closest('[data-add-child]'),edit=event.target.closest('[data-edit]');
-  if(open){activeParentId=open.dataset.openRoot;draw();return}
-  if(event.target.closest('[data-back]')){activeParentId=null;container.querySelector('#cat-form').replaceChildren();draw();return}
+  if(open){frameStack.push(open.dataset.openRoot);container.querySelector('#cat-form').replaceChildren();draw();return}
+  if(event.target.closest('[data-back]')){frameStack.pop();container.querySelector('#cat-form').replaceChildren();draw();return}
   if(event.target.closest('[data-add-root]')){showForm(null,null);return}
   if(add){showForm(null,add.dataset.addChild);return}
   if(edit){const row=find(edit.dataset.edit);if(row)showForm(row);return}
@@ -44,13 +45,12 @@ export async function showCategories(container,client){
   try{
    const query=editingId?client.from('categories').update(payload).eq('id',editingId):client.from('categories').insert(payload);
    const {data,error}=await query.select('id');if(error)throw error;if(!data?.length)throw new Error('Tidak ada data yang tersimpan. Periksa izin akun.');
-   const wasEditing=!!editingId;await refresh();
-   let ancestor=payload.parent_id?find(payload.parent_id):(wasEditing?find(editingId):null);
-   while(ancestor?.parent_id)ancestor=find(ancestor.parent_id);
-   if(ancestor)activeParentId=ancestor.id;else if(!payload.parent_id)activeParentId=null;
+   const savedId=data[0].id;await refresh();
+   let ancestor=find(savedId);while(ancestor&&ancestor.parent_id)ancestor=find(ancestor.parent_id);
+   frameStack=ancestor?[ancestor.id]:[];
    draw();container.querySelector('#cat-form').replaceChildren();
   }catch(error){status.textContent='Gagal menyimpan: '+error.message;button.disabled=false}
  });
  container.innerHTML='<p>Memuat kategori…</p>';
- try{await refresh()}catch(error){container.textContent='Kategori belum dapat dimuat. Periksa tabel categories dan izin Supabase. '+error.message}
+ try{await refresh();showForm(null,null)}catch(error){container.textContent='Kategori belum dapat dimuat. Periksa tabel categories dan izin Supabase. '+error.message}
 }
