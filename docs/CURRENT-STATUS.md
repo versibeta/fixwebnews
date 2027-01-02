@@ -93,3 +93,16 @@ Status "disalin" tidak sama dengan "terintegrasi". Status "terintegrasi" tidak s
 - Edge Function membaca berita berstatus published dari tabel `public.news` memakai Supabase REST API dan publishable key yang memang bersifat publik; tidak menggunakan service_role.
 - Thumbnail dicari dari `poster_url`, lalu TikTok oEmbed untuk sumber TikTok. Jika sumber tidak menyediakan thumbnail dan poster_url kosong, OG image belum tersedia; isi berita dan OG title/description tetap disediakan.
 - Belum diverifikasi di deployment Netlify atau WhatsApp Android. Pengujian harus memastikan Edge Functions aktif dan RLS mengizinkan SELECT publik untuk berita published.
+
+
+## 6D. Manajemen artikel, Media Library, dan WWHF (2 Januari 2027)
+- Pengembangan dilakukan pada branch `feature/editorial-management-wwhf`; branch `main` belum diubah.
+- Dashboard menghubungkan menu Manajemen Berita dan Media Library ke modul baru `assets/js/dashboard/article-management.js`.
+- Manajemen Artikel menyediakan pencarian, filter status, lihat artikel terbit, shortcut artikel baru, edit, dan hapus untuk Admin/Super User. Editor dibatasi pada data artikel miliknya sesuai filter author_id dan tetap mengikuti RLS Supabase.
+- Media Library menampilkan referensi media utama dan poster yang terhubung dengan artikel. Ini belum merupakan penjelajahan langsung seluruh objek Storage; tidak dibuat backend atau database media baru.
+- Shortcut Dashboard membuka halaman portal dengan parameter internal untuk memanggil editor artikel/media yang sama di `assets/js/main.js`; Panel Redaksi tetap dipertahankan.
+- Editor bersama kini menyediakan pilihan Format Editorial Standar atau What · Why · How · Fix. Setiap bagian WWHF memiliki ikon bantuan kontekstual dan area penulisan tersendiri. Konten disimpan dalam format Markdown di kolom narasi yang sudah digunakan, tanpa menambah kolom database.
+- Renderer artikel mengenali heading Markdown `## WHAT`, `## WHY`, `## HOW`, dan `## FIX`, lalu menampilkan tab navigasi yang menuju bagian terkait. Bagian kosong tidak ditampilkan sebagai tab.
+- Field subjudul/ringkasan ditambahkan ke editor dan ditampilkan di atas navigasi tab pada halaman artikel.
+- CSS dashboard, editor, dan tab publikasi ditambahkan sebagai lapisan terpisah.
+- Status: implementasi awal di branch pengembangan. Belum diuji di browser Android/desktop, belum diverifikasi terhadap seluruh kebijakan RLS/Storage dan belum layak digabung ke `main` sebelum pengujian.

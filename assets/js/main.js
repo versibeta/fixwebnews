@@ -58,9 +58,32 @@ function renderNarration(value = '') {
   return renderMarkdown(value);
 }
 
+function parseWwhfSections(value='') {
+  const names=['WHAT','WHY','HOW','FIX'];
+  const result=Object.fromEntries(names.map(name=>[name,'']));
+  const re=/^##\s*(WHAT|WHY|HOW|FIX)\b[^\n]*\n?/gim;
+  const matches=[...String(value||'').matchAll(re)];
+  if(!matches.length)return null;
+  matches.forEach((match,index)=>{
+    const name=match[1].toUpperCase(),start=match.index+match[0].length;
+    const end=index+1<matches.length?matches[index+1].index:String(value||'').length;
+    result[name]=String(value||'').slice(start,end).trim();
+  });
+  return result;
+}
+
 function renderEditorial(item) {
+  const narration=String(item.narration||'');
+  const sections=parseWwhfSections(narration);
+  if(sections && Object.values(sections).some(value=>String(value).trim())){
+    const labels={WHAT:'Apa yang sedang terjadi?',WHY:'Mengapa hal tersebut terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
+    const names=['WHAT','WHY','HOW','FIX'];
+    const tabs=names.map((name,index)=>'<button type="button" role="tab" aria-selected="'+(index===0?'true':'false')+'" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-tab="'+name+'">'+name.charAt(0)+name.slice(1).toLowerCase()+'</button>').join('');
+    const panels=names.map((name,index)=>'<section class="editorial-panel" role="tabpanel" data-editorial-panel="'+name+'"'+(index===0?'':' hidden')+'><h2>'+name.charAt(0)+name.slice(1).toLowerCase()+' <span class="editorial-panel-hint">— '+labels[name]+'</span></h2>'+(sections[name].trim()?renderNarration(sections[name]):'<p class="editorial-empty">Bagian ini belum diisi.</p>')+'</section>').join('');
+    return '<nav class="editorial-tabs" data-editorial-tablist role="tablist" aria-label="Bagian artikel">'+tabs+'</nav><div class="editorial-tab-content">'+panels+'</div>';
+  }
   const blocks = item.editorial_blocks;
-  if (!Array.isArray(blocks) || !blocks.length) return renderNarration(item.narration || item.summary || '');
+  if (!Array.isArray(blocks) || !blocks.length) return renderNarration(narration);
   return blocks.map((b) => {
     if (!b || typeof b !== 'object') return '';
     const text = escapeHtml(b.text || '');
@@ -130,20 +153,70 @@ function renderHeadline(item, isSharePage = false) {
     const narration = String(item.narration || '').trim();
     const summary = item.summary || textExcerpt(narration, 220);
     const articleText = isSharePage
-      ? `<div class="article-full-narration">${renderEditorial(item)}</div>`
-      : `<p class="article-summary">${escapeHtml(summary)}</p>
-         <a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`;
+      ? `<p class="article-summary article-subtitle">${escapeHtml(summary)}</p>`
+      : `<p class="article-summary">${escapeHtml(summary)}</p>`;
     body.innerHTML = `
       <span class="post-category">${escapeHtml(item.category || 'Umum')}</span>
       <h1>${isSharePage ? escapeHtml(item.title || 'Tanpa judul') : `<a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a>`}</h1>
       ${articleText}
+      ${isStaff() ? '<div class="article-editor-toolbar"><button type="button" class="news-body-edit" aria-label="Edit artikel">✎ Edit artikel</button></div>' : ''}
+      ${isSharePage ? '<div class="article-full-narration">'+renderEditorial(item)+'</div>' : `<a class="article-read-link" href="/share/${encodeURIComponent(item.slug || item.id)}">Baca selengkapnya <span aria-hidden="true">→</span></a>`}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
-      <div class="article-framework">What · Why · How · Fix</div>
       ${isSharePage ? renderAuthorCredit(item) : ''}
-      ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
+      ${isSharePage ? '<button type="button" class="article-back-top" aria-label="Kembali ke judul artikel" title="Kembali ke atas"><span aria-hidden="true">↑</span></button>' : ''}
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
+    // Brand suggestions are private to the Super User; nothing is published automatically.
+    if (isSharePage && state.profile?.role === 'super_user' && !state.profile?.is_banned) {
+      const brands = [
+        ['WhatsApp','whatsapp'], ['Google','google'], ['YouTube','youtube'],
+        ['Instagram','instagram'], ['Facebook','facebook'], ['TikTok','tiktok'],
+        ['Apple','apple'], ['Telegram','telegram'], ['Microsoft','microsoft']
+      ];
+      const original = editorialToMarkdown(item);
+      const plain = String(item.narration || '').replace(/https?:\/\/[^\s)]+/g, '');
+      const matches = brands.filter(([name, slug]) =>
+        new RegExp('\\b' + name + '\\b', 'i').test(plain) &&
+        !original.includes('/icons/' + slug + '.svg'));
+      if (matches.length) {
+        const box = document.createElement('div');
+        box.className = 'brand-logo-suggestions';
+        const heading = document.createElement('strong');
+        heading.textContent = 'Saran logo merek';
+        box.append(heading);
+        matches.forEach(([name, slug]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = '＋ Sematkan logo ' + name;
+          button.addEventListener('click', () => {
+            const logo = 'https://cdn.jsdelivr.net/npm/simple-icons@13/icons/' + slug + '.svg';
+            const pattern = new RegExp('\\b' + name + '\\b', 'i');
+            const proposed = original.replace(pattern, match => match + ' ![' + name + '](' + logo + ' "logo")');
+            openNewsEditor(item, proposed);
+          });
+          box.append(button);
+        });
+        $('.article-editor-toolbar', body)?.after(box);
+      }
+    }
+
+    const backTop=$('.article-back-top',body);
+    backTop?.addEventListener('click',()=>{
+      const target=body.querySelector('h1');
+      target?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    body.querySelectorAll('[data-editorial-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+      const name=tab.dataset.editorialTab;
+      body.querySelectorAll('[data-editorial-tab]').forEach(button=>{
+        const active=button===tab;
+        button.classList.toggle('is-active',active);
+        button.setAttribute('aria-selected',String(active));
+      });
+      body.querySelectorAll('[data-editorial-panel]').forEach(panel=>{
+        panel.hidden=panel.dataset.editorialPanel!==name;
+      });
+    }));
   }
 }
 
@@ -401,14 +474,14 @@ async function openMediaEditor(item) {
   });
 }
 
-function openNewsEditor(item = null) {
+function openNewsEditor(item = null, proposedBody = null) {
   if (!isStaff()) return;
   openEditorModal({
     mode: item ? 'edit' : 'create',
     uploadMedia: uploadNewsMedia,
     categories: CATEGORIES,
     categoryLabels,
-    initialValues: item ? { ...item, body: editorialToMarkdown(item) } : {
+    initialValues: item ? { ...item, body: proposedBody ?? editorialToMarkdown(item) } : {
       title: '', category: 'Umum', body: '', narration: '', media_url: '',
       source_type: 'none', status: 'draft', author_name: state.profile?.full_name || 'Redaksi',
       is_pinned: false
@@ -419,6 +492,7 @@ function openNewsEditor(item = null) {
       const status = values.status || 'draft';
       const payload = {
         title: String(values.title || '').trim(),
+        summary: String(values.summary || '').trim(),
         category: values.category || 'Umum',
         narration: String(values.body || '').trim(),
         poster_url: String(values.poster_url || '').trim() || null,
@@ -444,6 +518,28 @@ function openNewsEditor(item = null) {
       await loadNews();
     }
   });
+}
+
+async function handleDashboardEditorLink() {
+  const params = new URLSearchParams(location.search);
+  const create = params.get('newArticle') === '1';
+  const editId = params.get('editArticle');
+  const mediaId = params.get('editMedia');
+  if (!create && !editId && !mediaId) return;
+  if (!isStaff()) {
+    alert('Akses editor langsung hanya tersedia untuk Admin dan Super User. Silakan gunakan jalur redaksi sesuai hak akses akun.');
+    return;
+  }
+  // Hapus parameter setelah dibaca agar refresh tidak membuka editor berulang kali.
+  history.replaceState({}, '', location.pathname + location.hash);
+  if (create) { openNewsEditor(); return; }
+  const { data, error } = await supabase.from('news').select('*').eq('id', editId || mediaId).maybeSingle();
+  if (error || !data) {
+    alert('Artikel atau media tidak dapat dibuka: ' + (error?.message || 'Data tidak ditemukan atau akses ditolak.'));
+    return;
+  }
+  if (mediaId) await openMediaEditor(data);
+  else openNewsEditor(data);
 }
 
 async function loadProfile() {
@@ -555,6 +651,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (names.length) CATEGORIES = [...new Set([...names, ...CATEGORIES])];
   } catch (e) { console.warn('Kategori belum tersedia:', e.message); }
   await Promise.all([initAuth(), loadNews()]);
+  await handleDashboardEditorLink();
   if (new URLSearchParams(location.search).get('panel') === 'redaksi' && isStaff()) {
     ensureAdminUi(); $('#fixweb-admin-panel').hidden = false; await refreshAdmin();
   }
