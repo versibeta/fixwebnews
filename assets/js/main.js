@@ -11,6 +11,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 const state = { session: null, profile: null, news: [] };
+let categoryLabels = {};
 let CATEGORIES = ['Nasional', 'Daerah', 'Ekonomi', 'Teknologi', 'Opini', 'Olahraga', 'Budaya', 'Liputan', 'Umum'];
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -335,6 +336,7 @@ function openNewsEditor(item = null) {
     mode: item ? 'edit' : 'create',
     uploadMedia: uploadNewsMedia,
     categories: CATEGORIES,
+    categoryLabels,
     initialValues: item ? { ...item, body: editorialToMarkdown(item) } : {
       title: '', category: 'Umum', body: '', narration: '', media_url: '',
       source_type: 'none', status: 'draft', author_name: state.profile?.full_name || 'Redaksi',
@@ -476,7 +478,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.addEventListener('header:loaded', updateAccountUi);
   try {
     const categories = await readCategories(supabase);
-    const names = flattenCategories(categoryTree(categories)).map(c => c.title);
+    const flat = flattenCategories(categoryTree(categories));
+    categoryLabels = Object.fromEntries(flat.map(c => [c.title, c.path.join(' / ')]));
+    const names = flat.map(c => c.title);
     if (names.length) CATEGORIES = [...new Set([...names, ...CATEGORIES])];
   } catch (e) { console.warn('Kategori belum tersedia:', e.message); }
   await Promise.all([initAuth(), loadNews()]);
