@@ -951,6 +951,11 @@
   font-size:clamp(1.35rem,3vw,1.8rem);
   line-height:1.3;
 }
+.editorial-panel-hint{
+  font-size:.68em;
+  font-weight:400;
+  color:var(--news-muted,#8b949e);
+}
 .editorial-panel p{line-height:1.8}
 .editorial-empty{color:var(--news-muted,#8b949e);font-style:italic}
 @media(max-width:600px){
