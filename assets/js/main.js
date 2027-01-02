@@ -167,6 +167,40 @@ function renderHeadline(item, isSharePage = false) {
       ${isSharePage ? '<button type="button" class="article-back-top" aria-label="Kembali ke judul artikel" title="Kembali ke atas"><span aria-hidden="true">↑</span></button>' : ''}
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
+    // Brand suggestions are private to the Super User; nothing is published automatically.
+    if (isSharePage && state.profile?.role === 'super_user' && !state.profile?.is_banned) {
+      const brands = [
+        ['WhatsApp','whatsapp'], ['Google','google'], ['YouTube','youtube'],
+        ['Instagram','instagram'], ['Facebook','facebook'], ['TikTok','tiktok'],
+        ['Apple','apple'], ['Telegram','telegram'], ['Microsoft','microsoft']
+      ];
+      const original = editorialToMarkdown(item);
+      const plain = String(item.narration || '').replace(/https?:\/\/[^\s)]+/g, '');
+      const matches = brands.filter(([name, slug]) =>
+        new RegExp('\\\\b' + name + '\\\\b', 'i').test(plain) &&
+        !original.includes('/icons/' + slug + '.svg'));
+      if (matches.length) {
+        const box = document.createElement('div');
+        box.className = 'brand-logo-suggestions';
+        const heading = document.createElement('strong');
+        heading.textContent = 'Saran logo merek';
+        box.append(heading);
+        matches.forEach(([name, slug]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = '＋ Sematkan logo ' + name;
+          button.addEventListener('click', () => {
+            const logo = 'https://cdn.jsdelivr.net/npm/simple-icons@13/icons/' + slug + '.svg';
+            const pattern = new RegExp('\\\\b' + name + '\\\\b', 'i');
+            const proposed = original.replace(pattern, match => match + ' ![' + name + '](' + logo + ' "logo")');
+            openNewsEditor(item, proposed);
+          });
+          box.append(button);
+        });
+        $('.article-editor-toolbar', body)?.after(box);
+      }
+    }
+
     const backTop=$('.article-back-top',body);
     backTop?.addEventListener('click',()=>{
       const target=body.querySelector('h1');
@@ -440,14 +474,14 @@ async function openMediaEditor(item) {
   });
 }
 
-function openNewsEditor(item = null) {
+function openNewsEditor(item = null, proposedBody = null) {
   if (!isStaff()) return;
   openEditorModal({
     mode: item ? 'edit' : 'create',
     uploadMedia: uploadNewsMedia,
     categories: CATEGORIES,
     categoryLabels,
-    initialValues: item ? { ...item, body: editorialToMarkdown(item) } : {
+    initialValues: item ? { ...item, body: proposedBody ?? editorialToMarkdown(item) } : {
       title: '', category: 'Umum', body: '', narration: '', media_url: '',
       source_type: 'none', status: 'draft', author_name: state.profile?.full_name || 'Redaksi',
       is_pinned: false
