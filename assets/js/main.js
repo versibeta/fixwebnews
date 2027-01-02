@@ -164,7 +164,7 @@ function renderHeadline(item, isSharePage = false) {
       ${isSharePage ? renderAuthorCredit(item) : ''}
       ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
-      <button type="button" class="article-back-top" aria-label="Kembali ke judul artikel"><span aria-hidden="true">↑</span><span>Kembali ke atas</span></button>
+      ${isSharePage ? '<button type="button" class="article-back-top" aria-label="Kembali ke judul artikel" title="Kembali ke atas"><span aria-hidden="true">↑</span></button>' : ''}
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
     const backTop=$('.article-back-top',body);
