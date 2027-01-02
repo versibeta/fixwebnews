@@ -103,7 +103,7 @@ async function checkManagerRole(){
 async function loadCategoryMenu(){try{await Promise.all([loadCategoryRows(),checkManagerRole()]);renderFrame()}catch(error){const inner=navigationElement?.querySelector('.navigation-inner');if(inner)inner.textContent='Kategori belum tersedia.';console.warn('Kategori belum tersedia:',error.message)}}
 
 function openNavigation(){navigationElement.hidden=false;navigationElement.setAttribute('aria-hidden','false');document.body.classList.add('nav-open');menuToggle?.classList.add('active');menuToggle?.setAttribute('aria-expanded','true');menuToggle?.setAttribute('aria-label','Close navigation');requestAnimationFrame(()=>{navigationElement.classList.add('active');overlay?.classList.add('active')})}
-function closeNavigation(){if(!navigationElement)return;navigationElement.classList.remove('active');overlay?.classList.remove('active');menuToggle?.classList.remove('active');menuToggle?.setAttribute('aria-expanded','false');menuToggle?.setAttribute('aria-label','Open navigation');navigationElement.setAttribute('aria-hidden','true');document.body.classList.remove('nav-open');navigationElement.hidden=true}
+function closeNavigation(){if(!navigationElement)return;frameStack=[];renderFrame();navigationElement.classList.remove('active');overlay?.classList.remove('active');menuToggle?.classList.remove('active');menuToggle?.setAttribute('aria-expanded','false');menuToggle?.setAttribute('aria-label','Open navigation');navigationElement.setAttribute('aria-hidden','true');document.body.classList.remove('nav-open');navigationElement.hidden=true}
 
 function initNavigation(){
   navigationElement=document.getElementById('primary-navigation');menuToggle=document.getElementById('menu-toggle');if(!navigationElement||!menuToggle)return;
