@@ -402,6 +402,11 @@ export function openEditorModal({
     if (bodyFields) { bodyFields.hidden = mode !== 'editor'; bodyFields.style.display = mode === 'editor' ? '' : 'none'; }
     if (htmlInput) { htmlInput.disabled = mode !== 'html'; htmlInput.required = mode === 'html'; }
     if (contentUrl) { contentUrl.disabled = mode !== 'url'; contentUrl.required = mode === 'url'; }
+    const title = fieldsEl.querySelector('#editorTitle');
+    if (title) {
+      title.required = mode === 'editor';
+      title.placeholder = mode === 'editor' ? 'Judul artikel' : 'Opsional — ambil dari HTML';
+    }
     const body = fieldsEl.querySelector('#editorBody');
     if (body) { body.disabled = mode !== 'editor'; body.required = mode === 'editor' && fieldsEl.querySelector('#editorFormat')?.value !== 'wwhf'; }
     fieldsEl.querySelectorAll('[data-wwhf]').forEach(x => { x.disabled = mode !== 'editor'; });
@@ -658,6 +663,31 @@ export function openEditorModal({
     const mediaUrl = String(mediaInput?.value || '').trim();
     const info = detectMediaSource(mediaUrl, latestSourceType);
 
+    // HTML articles can supply their own title and description.
+    const sourceMode = sourceSelect?.value || 'editor';
+    if (!isMediaOnly && sourceMode !== 'editor') {
+      const titleField = fieldsEl.querySelector('#editorTitle');
+      const summaryField = fieldsEl.querySelector('#editorSummary');
+      if (!titleField.value.trim() || !summaryField.value.trim()) {
+        try {
+          let markup = htmlInput?.value || '';
+          if (sourceMode === 'url') {
+            const url = new URL(contentUrl.value.trim());
+            if (url.origin !== location.origin || !url.pathname.startsWith('/project/') || !url.pathname.toLowerCase().endsWith('.html')) throw new Error('URL tidak valid');
+            const response = await fetch(url.href, { credentials: 'same-origin' });
+            if (!response.ok) throw new Error('Halaman tidak ditemukan');
+            markup = await response.text();
+          }
+          const doc = new DOMParser().parseFromString(markup, 'text/html');
+          if (!titleField.value.trim()) titleField.value = (doc.querySelector('h1')?.textContent || doc.title || '').trim();
+          if (!summaryField.value.trim()) summaryField.value = (doc.querySelector('meta[name="description"]')?.content || doc.querySelector('h1 + p')?.textContent || '').trim().slice(0, 300);
+        } catch (error) {
+          alert('Tidak dapat membaca HTML: ' + error.message);
+          return;
+        }
+      }
+      if (!titleField.value.trim()) { alert('Judul tidak ditemukan di HTML. Isi judul artikel terlebih dahulu.'); titleField.focus(); return; }
+    }
     const values = isMediaOnly
       ? {
           ...initialValues,
