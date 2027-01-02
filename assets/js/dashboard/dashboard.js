@@ -5,7 +5,7 @@ import {modules} from './dashboard-navigation.js';
 const supabase=createClient('https://ftptfbgedkmxalaarfak.supabase.co','sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let role='',page='dashboard',rows=[];
+let role='',page='dashboard',rows=[],userId='';
 const nav=$('#nav'),content=$('#content'),side=$('#side');
 function closeMenu(){side.classList.remove('open');$('#overlay').hidden=true;$('#menu').setAttribute('aria-expanded','false')}
 function render(){
@@ -19,8 +19,8 @@ function render(){
  for(const m of available.filter(m=>m.id!=='dashboard')){const b=document.createElement('button');b.className='action';b.textContent=m.label;b.onclick=()=>{page=m.id;render()};$('#quick').append(b)}
  }else{
  if(page==='kategori'){showCategories(content,supabase);return}
- if(page==='berita'){showArticles(content,supabase,{role,rows,onChanged:async()=>{await init()}});return}
- if(page==='media'){showMediaLibrary(content,supabase,{role,rows});return}
+ if(page==='berita'){showArticles(content,supabase,{role,rows,userId});return}
+ if(page==='media'){showMediaLibrary(content,supabase,{role,rows,userId});return}
  if(page==='pengguna'){showUsers();return}
  const m=available.find(m=>m.id===page);content.innerHTML='<h1>'+esc(m.label)+'</h1>';
  const p=document.createElement('section');p.className='panel';
@@ -52,7 +52,7 @@ async function init(){
  if(error||!data.session){account.innerHTML='Silakan <a href="/">kembali ke portal dan masuk</a> untuk membuka dashboard.';return}
  const {data:profile,error:pe}=await supabase.from('profiles').select('*').eq('id',data.session.user.id).maybeSingle();
  if(pe||!profile||profile.is_banned||!['editor','admin','super_user'].includes(profile.role)){account.innerHTML='Dashboard tidak tersedia untuk akun ini. <a href="/">Kembali ke portal</a>';return}
- role=profile.role;account.textContent=(profile.full_name||data.session.user.email||'Pengguna')+' · '+role;
+ role=profile.role;userId=data.session.user.id;account.textContent=(profile.full_name||data.session.user.email||'Pengguna')+' · '+role;
  let query=supabase.from('news').select('*').order('created_at',{ascending:false});
  if(role==='editor')query=query.eq('author_id',data.session.user.id);
  const result=await query;
