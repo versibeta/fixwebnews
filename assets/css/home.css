@@ -963,3 +963,22 @@
   .editorial-tab{min-height:46px;padding:9px 3px;font-size:14px;border-radius:10px}
   .editorial-tab-content{min-height:145px;padding:17px;border-radius:12px}
 }
+
+/* Article navigation: return to WWHF tabs or standard article title */
+.article-back-top{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:28px 0 8px;
+  padding:10px 15px;
+  border:1px solid var(--news-border,#30363d);
+  border-radius:999px;
+  background:var(--news-secondary,#21262d);
+  color:var(--news-text,#e6edf3);
+  font:600 13px/1.2 system-ui,sans-serif;
+  cursor:pointer;
+}
+.article-back-top span:first-child{font-size:18px;line-height:1}
+.article-back-top:hover{background:rgba(127,127,127,.16)}
+[data-editorial-tablist], .article-body h1{scroll-margin-top:88px}
