@@ -861,3 +861,20 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+
+/* Category pages show a clean article listing; featured lead is reserved for Welcome. */
+.news-home.is-category-page .latest-posts,
+.news-home.is-category-page .trending-archive,
+.news-home.is-category-page .headline-article,
+.news-home.is-category-page .explore-section { display:none !important; }
+.news-home.is-category-page .main-content { grid-column:1 / -1; grid-row:1; }
+.news-home.is-category-page .article-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.news-home.is-category-page .secondary-section { margin-top:0; }
+@media(max-width:1050px) {
+  .news-home.is-category-page .main-content { grid-column:1 / -1; }
+  .news-home.is-category-page .article-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .news-home.is-category-page .article-grid { grid-template-columns:1fr; }
+}
