@@ -49,3 +49,17 @@
  .category-form-options{display:grid;gap:9px}
  .category-root-list,.category-descendant-list{padding:8px 10px}
 }
+
+/* Closed-folder explorer controls shared by category levels */
+.category-root-item{display:flex;align-items:center;gap:8px}
+.category-open-folder{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:8px;border:0;border-radius:7px;background:transparent;color:#24292f;text-align:left}
+.category-open-folder:hover{background:#f6f8fa}
+.category-root-item>.category-open-folder{min-height:54px}
+.category-descendant-row .category-open-folder{min-height:42px}
+.category-edit-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid #d0d7de;border-radius:7px;background:#fff;color:#57606a;font-size:18px}
+.category-edit-icon:hover{background:#f6f8fa;color:#0969da}
+.category-descendant-row{padding:7px 0}
+.category-descendant-row .category-root-copy{display:grid;gap:2px}
+.category-edit-form{order:0}
+#category-admin-view{order:1}
+.category-admin{display:flex;flex-direction:column}
