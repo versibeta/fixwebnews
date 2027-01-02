@@ -117,3 +117,10 @@ body.nav-open{overflow:hidden}
   .primary-navigation { top: var(--navigation-header-height, 56px); }
   .nav-overlay { inset: var(--navigation-header-height, 56px) 0 0; }
 }
+
+
+/* Category delete action: visible only for empty leaf categories. */
+.category-delete-button{display:inline-grid;place-items:center;width:30px;height:30px;flex:0 0 30px;margin-left:4px;border:1px solid #e2b8b8;border-radius:6px;background:transparent;color:#a12626;font-size:15px;line-height:1;cursor:pointer}
+.category-delete-button:hover{background:#fff1f1;border-color:#c66}
+.category-delete-button:disabled{opacity:.55;cursor:wait}
+.category-manage-tools{display:flex;align-items:center;gap:3px}
