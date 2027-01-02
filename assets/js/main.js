@@ -197,6 +197,22 @@ function renderSecondary(items, showAll = false) {
     </article>`).join('');
 }
 
+function arrangeCategoryPage(active) {
+  const main = $('.main-content');
+  const heading = main?.querySelector(':scope > .news-heading');
+  const headline = main?.querySelector(':scope > .headline-article');
+  const secondary = main?.querySelector(':scope > .secondary-section');
+  if (!main || !heading || !headline || !secondary) return;
+  if (active) {
+    // Daftar kategori tampil lebih dahulu; Topik Utama tetap ada di bawahnya.
+    main.append(secondary, heading, headline);
+  } else {
+    // Kembalikan urutan asli halaman utama.
+    main.insertBefore(heading, secondary);
+    main.insertBefore(headline, secondary);
+  }
+}
+
 function setupCategoryViewControls() {
   const heading = $('.secondary-section .news-heading');
   const grid = $('.article-grid');
@@ -204,7 +220,7 @@ function setupCategoryViewControls() {
   const controls = document.createElement('div');
   controls.className = 'category-view-controls';
   controls.setAttribute('aria-label', 'Pilihan tampilan artikel');
-  controls.innerHTML = '<button type="button" data-view="list" aria-label="Tampilan daftar" title="Daftar">☷</button><button type="button" data-view="grid" aria-label="Tampilan grid" title="Grid">▦</button><button type="button" data-view="compact" aria-label="Tampilan ringkas" title="Ringkas">≡</button>';
+  controls.innerHTML = '<button type="button" data-view="list" aria-label="Tampilan daftar" title="Daftar"><span class="view-icon view-icon-list" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button type="button" data-view="grid" aria-label="Tampilan grid" title="Grid"><span class="view-icon view-icon-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" data-view="compact" aria-label="Tampilan ringkas" title="Ringkas"><span class="view-icon view-icon-compact" aria-hidden="true"><i></i><i></i><i></i></span></button>';
   heading.append(controls);
   controls.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-view]');
@@ -234,11 +250,13 @@ async function loadNews() {
       const bar = $('.edition-bar span'); if (bar) bar.textContent = 'KATEGORI / ' + category.title;
       const home = $('.news-home');
       home?.classList.add('is-category-page');
+      arrangeCategoryPage(true);
       const sectionTitle = $('.secondary-section .news-heading h2');
       if (sectionTitle) sectionTitle.textContent = category.title;
       var categoryNames = [category.title, ...children];
     } else {
       $('.news-home')?.classList.remove('is-category-page');
+      arrangeCategoryPage(false);
     }
     let newsQuery = supabase.from('news').select('*').eq('status', 'published');
     if (categoryTitle) newsQuery = newsQuery.in('category', categoryNames);
@@ -278,7 +296,9 @@ async function loadNews() {
       renderSecondary(otherNews);
     } else if (categoryTitle) {
       setupCategoryViewControls();
+      renderLatest(state.news);
       renderSecondary(state.news, true);
+      renderHeadline(state.news[0]);
     } else {
       renderHeadline(state.news[0]);
       renderLatest(state.news);
