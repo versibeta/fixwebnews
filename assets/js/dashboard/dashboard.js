@@ -1,4 +1,5 @@
 import {showCategories} from './categories.js';
+import {showArticles,showMediaLibrary} from './article-management.js';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {modules} from './dashboard-navigation.js';
 const supabase=createClient('https://ftptfbgedkmxalaarfak.supabase.co','sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -18,11 +19,13 @@ function render(){
  for(const m of available.filter(m=>m.id!=='dashboard')){const b=document.createElement('button');b.className='action';b.textContent=m.label;b.onclick=()=>{page=m.id;render()};$('#quick').append(b)}
  }else{
  if(page==='kategori'){showCategories(content,supabase);return}
+ if(page==='berita'){showArticles(content,supabase,{role,rows,onChanged:async()=>{await init()}});return}
+ if(page==='media'){showMediaLibrary(content,supabase,{role,rows});return}
  if(page==='pengguna'){showUsers();return}
  const m=available.find(m=>m.id===page);content.innerHTML='<h1>'+esc(m.label)+'</h1>';
  const p=document.createElement('section');p.className='panel';
- if(page==='berita'&&['admin','super_user'].includes(role)){p.innerHTML='<p>Gunakan panel redaksi yang sudah tersedia untuk mengelola berita.</p><a class="action" href="/?panel=redaksi">Buka Panel Redaksi</a>'}
- else p.textContent='Modul ini belum dihubungkan ke tindakan pengelolaan.';
+ if(page==='berita'||page==='media')return;
+ p.textContent='Modul ini belum dihubungkan ke tindakan pengelolaan.';
  content.append(p);
  }
 }
