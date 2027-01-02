@@ -73,16 +73,14 @@ function parseWwhfSections(value='') {
 }
 
 function renderEditorial(item) {
-  const narration=String(item.narration||item.summary||'');
+  const narration=String(item.narration||'');
   const sections=parseWwhfSections(narration);
-  if(sections){
-    const labels={WHAT:'Apa yang terjadi?',WHY:'Mengapa terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
-    const active=Object.keys(sections).filter(name=>sections[name].trim());
-    if(active.length){
-      const tabs=active.map((name,index)=>'<button type="button" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-target="editorial-'+name.toLowerCase()+'">'+name+'</button>').join('');
-      const content=active.map(name=>'<section class="editorial-section" id="editorial-'+name.toLowerCase()+'"><h2>'+name+' <span>— '+labels[name]+'</span></h2>'+renderNarration(sections[name])+'</section>').join('');
-      return '<nav class="editorial-tabs" aria-label="Navigasi bagian artikel">'+tabs+'</nav><div class="editorial-sections">'+content+'</div>';
-    }
+  if(sections && Object.values(sections).some(value=>String(value).trim())){
+    const labels={WHAT:'Apa yang sedang terjadi?',WHY:'Mengapa hal tersebut terjadi?',HOW:'Bagaimana prosesnya?',FIX:'Apa yang dapat diperbaiki?'};
+    const names=['WHAT','WHY','HOW','FIX'];
+    const tabs=names.map((name,index)=>'<button type="button" role="tab" aria-selected="'+(index===0?'true':'false')+'" class="editorial-tab'+(index===0?' is-active':'')+'" data-editorial-tab="'+name+'">'+name.charAt(0)+name.slice(1).toLowerCase()+'</button>').join('');
+    const panels=names.map((name,index)=>'<section class="editorial-panel" role="tabpanel" data-editorial-panel="'+name+'"'+(index===0?'':' hidden')+'><h2>'+name.charAt(0)+name.slice(1).toLowerCase()+'</h2>'+(sections[name].trim()?renderNarration(sections[name]):'<p class="editorial-empty">Bagian ini belum diisi.</p>')+'</section>').join('');
+    return '<nav class="editorial-tabs" role="tablist" aria-label="Bagian artikel">'+tabs+'</nav><div class="editorial-tab-content">'+panels+'</div>';
   }
   const blocks = item.editorial_blocks;
   if (!Array.isArray(blocks) || !blocks.length) return renderNarration(narration);
@@ -163,17 +161,21 @@ function renderHeadline(item, isSharePage = false) {
       <h1>${isSharePage ? escapeHtml(item.title || 'Tanpa judul') : `<a class="news-title-link" href="/share/${encodeURIComponent(item.slug || item.id)}">${escapeHtml(item.title || 'Tanpa judul')}</a>`}</h1>
       ${articleText}
       <div class="article-meta"><span>${escapeHtml(item.author_name || 'Redaksi')}</span><span>·</span><span>${escapeHtml(formatDate(item.published_at || item.created_at))}</span></div>
-      <div class="article-framework">What · Why · How · Fix</div>
       ${isSharePage ? renderAuthorCredit(item) : ''}
       ${isStaff() ? '<button type="button" class="news-body-edit">✎ Edit berita</button>' : ''}
       ${shareMarkup(item)}
     `;
     $('.news-body-edit', body)?.addEventListener('click', () => openNewsEditor(item));
-    body.querySelectorAll('[data-editorial-target]').forEach(tab=>tab.addEventListener('click',()=>{
-      const target=body.querySelector('#'+tab.dataset.editorialTarget);
-      if(!target)return;
-      body.querySelectorAll('.editorial-tab').forEach(x=>x.classList.toggle('is-active',x===tab));
-      target.scrollIntoView({behavior:'smooth',block:'start'});
+    body.querySelectorAll('[data-editorial-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+      const name=tab.dataset.editorialTab;
+      body.querySelectorAll('[data-editorial-tab]').forEach(button=>{
+        const active=button===tab;
+        button.classList.toggle('is-active',active);
+        button.setAttribute('aria-selected',String(active));
+      });
+      body.querySelectorAll('[data-editorial-panel]').forEach(panel=>{
+        panel.hidden=panel.dataset.editorialPanel!==name;
+      });
     }));
   }
 }
