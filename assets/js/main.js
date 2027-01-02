@@ -641,8 +641,15 @@ async function initAuth() {
 document.addEventListener('click', async (event) => {
   const back = event.target.closest('[data-standalone-back]');
   if (back) {
-    if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back();
-    else location.assign('/');
+    // Kembali ke halaman asal dan mulai dari bagian paling atas.
+    let target = new URL('/', location.origin);
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin && ref.pathname !== location.pathname) target = ref;
+    } catch {}
+    target.hash = '';
+    try { sessionStorage.setItem('fixwebnews:return-to-top', target.pathname + target.search); } catch {}
+    location.assign(target.href);
     return;
   }
   const readMoreButton = event.target.closest('[data-expand-narration]');
@@ -690,3 +697,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Header dapat selesai dimuat sebelum atau sesudah auth.
   updateAccountUi();
 });
+
+// Setelah kembali dari artikel mandiri, tampilkan bagian atas halaman asal.
+function restoreReturnToTop() {
+  try {
+    if (sessionStorage.getItem('fixwebnews:return-to-top') !== location.pathname + location.search) return;
+    sessionStorage.removeItem('fixwebnews:return-to-top');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  } catch {}
+}
+window.addEventListener('pageshow', restoreReturnToTop);
+if (document.readyState === 'complete') restoreReturnToTop();
